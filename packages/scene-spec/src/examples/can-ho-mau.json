@@ -1,0 +1,202 @@
+{
+  "version": "1",
+  "meta": {
+    "title": "Sakura Riverside - Căn hộ mẫu Thủ Đức",
+    "aspectRatio": "16:9",
+    "fps": 30,
+    "resolution": "1080p",
+    "language": "vi"
+  },
+  "project": {
+    "name": "Sakura Riverside",
+    "developer": "Công ty CP Bất động sản Hướng Dương (dự án hư cấu)",
+    "location": [106.7655, 10.8467],
+    "boundary": [
+      [
+        [106.764, 10.848],
+        [106.7672, 10.848],
+        [106.7672, 10.8452],
+        [106.764, 10.8452],
+        [106.764, 10.848]
+      ]
+    ],
+    "address": "Xa lộ Hà Nội, phường Linh Trung, TP. Thủ Đức, TP. Hồ Chí Minh",
+    "priceText": "Từ 2,8 tỷ đồng/căn",
+    "hotline": "0900 123 456"
+  },
+  "brand": {
+    "primaryColor": "#0B3D6B",
+    "secondaryColor": "#F2A93B",
+    "fontFamily": "Be Vietnam Pro",
+    "logoAssetId": "logo"
+  },
+  "assets": [
+    {
+      "id": "logo",
+      "kind": "logo",
+      "url": "https://example.com/assets/sakura-logo.png",
+      "alt": "Logo Sakura Riverside"
+    },
+    {
+      "id": "photo-living",
+      "kind": "image",
+      "url": "https://example.com/assets/phong-khach.jpg",
+      "alt": "Phòng khách căn hộ mẫu"
+    },
+    {
+      "id": "photo-pool",
+      "kind": "image",
+      "url": "https://example.com/assets/ho-boi.jpg",
+      "alt": "Hồ bơi tầng thượng"
+    },
+    {
+      "id": "floorplan-2pn",
+      "kind": "floorplan",
+      "url": "https://example.com/assets/mat-bang-2pn.png",
+      "alt": "Mặt bằng căn 2 phòng ngủ"
+    },
+    { "id": "voiceover", "kind": "audio", "url": "https://example.com/assets/voiceover-vi.mp3" },
+    { "id": "music", "kind": "audio", "url": "https://example.com/assets/nhac-nen.mp3" }
+  ],
+  "audio": {
+    "voiceoverAssetId": "voiceover",
+    "musicAssetId": "music",
+    "musicVolume": 0.25
+  },
+  "scenes": [
+    {
+      "id": "intro-globe",
+      "type": "globe_zoom_in",
+      "durationSec": 6,
+      "target": [106.7655, 10.8467],
+      "label": "Thủ Đức, TP. Hồ Chí Minh",
+      "camera": [
+        {
+          "at": 0,
+          "center": [106.7655, 10.8467],
+          "zoom": 2,
+          "bearing": 0,
+          "pitch": 0,
+          "easing": "linear"
+        },
+        { "at": 0.6, "center": [106.7655, 10.8467], "zoom": 9, "pitch": 20, "easing": "flyTo" },
+        {
+          "at": 1,
+          "center": [106.7655, 10.8467],
+          "zoom": 14.5,
+          "bearing": 30,
+          "pitch": 55,
+          "easing": "easeOut"
+        }
+      ],
+      "narration": "Chào mừng bạn đến với Sakura Riverside, nơi khởi đầu cuộc sống mới tại Thành phố Thủ Đức."
+    },
+    {
+      "id": "location",
+      "type": "location_highlight",
+      "durationSec": 6,
+      "transition": { "type": "fade", "durationSec": 1 },
+      "center": [106.7655, 10.8467],
+      "zoom": 15.5,
+      "pinLabel": "Sakura Riverside",
+      "showRadiusKm": [1, 3, 5],
+      "narration": "Dự án nằm ngay mặt tiền Xa lộ Hà Nội, cửa ngõ phía Đông của thành phố."
+    },
+    {
+      "id": "connectivity",
+      "type": "connectivity",
+      "durationSec": 10,
+      "transition": { "type": "slide", "durationSec": 1 },
+      "origin": [106.7655, 10.8467],
+      "destinations": [
+        {
+          "name": "Ga Metro Bình Thái",
+          "location": [106.7745, 10.8475],
+          "category": "metro",
+          "travelMinutes": 5,
+          "mode": "walk"
+        },
+        {
+          "name": "Vincom Mega Mall Thảo Điền",
+          "location": [106.7418, 10.8013],
+          "category": "mall",
+          "travelMinutes": 20,
+          "mode": "drive"
+        },
+        {
+          "name": "Bệnh viện Thủ Đức",
+          "location": [106.755, 10.849],
+          "category": "hospital",
+          "travelMinutes": 8,
+          "mode": "drive"
+        },
+        {
+          "name": "Sân bay Tân Sơn Nhất",
+          "location": [106.652, 10.8185],
+          "category": "airport",
+          "travelMinutes": 35,
+          "mode": "drive"
+        }
+      ],
+      "narration": "Chỉ vài phút di chuyển đến ga Metro, bệnh viện, trung tâm thương mại và sân bay."
+    },
+    {
+      "id": "amenities",
+      "type": "amenities_grid",
+      "durationSec": 7,
+      "transition": { "type": "fade", "durationSec": 1 },
+      "title": "Tiện ích nội khu",
+      "items": [
+        { "name": "Hồ bơi tầng thượng", "icon": "pool" },
+        { "name": "Phòng gym", "icon": "dumbbell" },
+        { "name": "Công viên ven sông", "icon": "tree" },
+        { "name": "Trường mầm non", "icon": "school" },
+        { "name": "Siêu thị tiện lợi", "icon": "shop" },
+        { "name": "An ninh 24/7", "icon": "shield" }
+      ],
+      "narration": "Hệ thống tiện ích đầy đủ cho cả gia đình."
+    },
+    {
+      "id": "interior",
+      "type": "photo_kenburns",
+      "durationSec": 8,
+      "transition": { "type": "zoom", "durationSec": 1 },
+      "assetIds": ["photo-living", "photo-pool"],
+      "captions": [
+        "Phòng khách rộng rãi, đón sáng tự nhiên",
+        "Hồ bơi tầng thượng nhìn ra sông Sài Gòn"
+      ]
+    },
+    {
+      "id": "floorplan",
+      "type": "floorplan_reveal",
+      "durationSec": 6,
+      "transition": { "type": "fade", "durationSec": 1 },
+      "assetId": "floorplan-2pn",
+      "title": "Căn hộ 2 phòng ngủ",
+      "areaText": "68 m²"
+    },
+    {
+      "id": "progress",
+      "type": "progress_timeline",
+      "durationSec": 6,
+      "transition": { "type": "slide", "durationSec": 1 },
+      "milestones": [
+        { "date": "2025-03-01", "label": "Khởi công xây dựng", "done": true },
+        { "date": "2026-06-30", "label": "Cất nóc", "done": true },
+        { "date": "2027-09-30", "label": "Bàn giao căn hộ", "done": false }
+      ]
+    },
+    {
+      "id": "cta",
+      "type": "price_cta",
+      "durationSec": 6,
+      "transition": { "type": "fade", "durationSec": 1 },
+      "headline": "Sở hữu căn hộ Sakura Riverside ngay hôm nay",
+      "priceText": "Từ 2,8 tỷ đồng/căn",
+      "hotline": "0900 123 456",
+      "qrUrl": "https://example.com/sakura-riverside",
+      "narration": "Liên hệ hotline để nhận ưu đãi và tham quan căn hộ mẫu."
+    }
+  ]
+}

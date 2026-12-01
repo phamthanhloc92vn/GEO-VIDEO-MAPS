@@ -1,0 +1,7 @@
+node_modules
+dist
+.turbo
+coverage
+package-lock.json
+out
+apps/studio/public/maplibre-gl-worker.mjs

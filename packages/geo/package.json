@@ -1,0 +1,27 @@
+{
+  "name": "@geovideo/geo",
+  "version": "0.1.0",
+  "description": "Pure geo math (Web Mercator, distance, easing, flyTo, camera path) for GeoVideo Maps",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@geovideo/scene-spec": "*"
+  }
+}

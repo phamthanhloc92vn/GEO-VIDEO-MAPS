@@ -1,0 +1,11 @@
+node_modules
+dist
+.turbo
+coverage
+*.mp4
+.env*
+*.tsbuildinfo
+out/
+
+# Copied from node_modules by apps/studio/scripts/copy-maplibre-worker.mjs
+apps/studio/public/maplibre-gl-worker.mjs
