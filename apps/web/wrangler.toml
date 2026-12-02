@@ -1,0 +1,11 @@
+# GeoVideo web editor: a static site (Vite build in ./dist) served by Cloudflare Workers static assets.
+# Deploy (after `npm run build -w @geovideo/web`): npm run deploy -w @geovideo/web
+# The API address is NOT here: it is compiled in at build time from VITE_API_BASE (see README).
+name = "geo-video-maps-web"
+compatibility_date = "2026-06-01"
+preview_urls = false
+
+[assets]
+directory = "dist"
+# unknown paths (deep links such as /#/p/abc are hash routes, but a refresh of any path) get index.html
+not_found_handling = "single-page-application"

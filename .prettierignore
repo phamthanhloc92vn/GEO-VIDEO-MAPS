@@ -6,3 +6,5 @@ package-lock.json
 out
 apps/studio/public/maplibre-gl-worker.mjs
 .wrangler
+apps/web/public/maplibre-gl-worker.mjs
+apps/web/public/sample

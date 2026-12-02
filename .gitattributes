@@ -1,0 +1,8 @@
+# Keep LF everywhere (matches .editorconfig / prettier) regardless of core.autocrlf on Windows
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.m4a binary
+*.mp4 binary
+*.onnx binary
+*.zip binary

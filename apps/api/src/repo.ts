@@ -314,6 +314,42 @@ export class Repo {
     return results.map(toRender);
   }
 
+  /** Newest render (state only, no spec snapshots) of each given project. */
+  async latestRenders(
+    projectIds: string[],
+  ): Promise<Map<string, { id: string; state: RenderState; progress: number; updatedAt: number }>> {
+    const out = new Map<
+      string,
+      { id: string; state: RenderState; progress: number; updatedAt: number }
+    >();
+    if (projectIds.length === 0) return out;
+    const marks = projectIds.map(() => '?').join(',');
+    const { results } = await this.db
+      .prepare(
+        `SELECT r.project_id, r.id, r.state, r.progress, r.updated_at FROM renders r
+         WHERE r.project_id IN (${marks})
+           AND r.id = (SELECT id FROM renders x WHERE x.project_id = r.project_id
+                       ORDER BY x.created_at DESC, x.id LIMIT 1)`,
+      )
+      .bind(...projectIds)
+      .all<{
+        project_id: string;
+        id: string;
+        state: RenderState;
+        progress: number;
+        updated_at: number;
+      }>();
+    for (const r of results) {
+      out.set(r.project_id, {
+        id: r.id,
+        state: r.state,
+        progress: r.progress,
+        updatedAt: r.updated_at,
+      });
+    }
+    return out;
+  }
+
   async countActiveRenders(): Promise<number> {
     const row = await this.db
       .prepare(`SELECT COUNT(*) AS n FROM renders WHERE state IN ${ACTIVE_SQL}`)

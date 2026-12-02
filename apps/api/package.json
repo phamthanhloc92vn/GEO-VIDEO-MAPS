@@ -18,6 +18,7 @@
   "dependencies": {
     "@geovideo/ai-script": "*",
     "@geovideo/cloud-contract": "*",
+    "@geovideo/geo-services": "*",
     "@geovideo/scene-spec": "*",
     "@remotion/lambda": "4.0.548",
     "zod": "^4.6.7"

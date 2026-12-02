@@ -1,5 +1,6 @@
 import { createBackends } from './backends/index.js';
 import type { Backends } from './backends/index.js';
+import type { GeoNetwork, SlotLimiter } from './geo.js';
 import type { MachineDeps } from './queue/machine.js';
 import { readConfig } from './env.js';
 import type { Config, Env } from './env.js';
@@ -14,6 +15,8 @@ export interface AppContext {
   repo: Repo;
   backends: Backends;
   signer: UrlSigner;
+  /** Outgoing network for the geo proxies (Nominatim / OSRM). */
+  geo: GeoNetwork;
   now: () => number;
   nowSec: () => number;
 }
@@ -22,6 +25,10 @@ export interface ContextOverrides {
   now?: () => number;
   backends?: Backends;
   fetch?: typeof fetch;
+  /** Cache for geo answers (tests); default is the Workers Cache API when it exists. */
+  cache?: Cache;
+  /** Replaces the 1 request/second limiters of the geo proxies (tests). */
+  geoLimiter?: SlotLimiter;
 }
 
 export function createContext(env: Env, overrides: ContextOverrides = {}): AppContext {
@@ -34,6 +41,11 @@ export function createContext(env: Env, overrides: ContextOverrides = {}): AppCo
     repo: new Repo(env.DB, now),
     backends: overrides.backends ?? createBackends(env, config, overrides.fetch),
     signer: createUrlSigner(env, config, nowSec),
+    geo: {
+      fetch: overrides.fetch ?? ((input, init) => fetch(input, init)),
+      ...(overrides.cache ? { cache: overrides.cache } : {}),
+      ...(overrides.geoLimiter ? { limiter: overrides.geoLimiter } : {}),
+    },
     now,
     nowSec,
   };

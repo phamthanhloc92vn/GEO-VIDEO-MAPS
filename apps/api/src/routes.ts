@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { exampleSpec, parseVideoSpec } from '@geovideo/scene-spec';
+import { resolveRoutes } from '@geovideo/geo-services';
 import type { VideoSpec } from '@geovideo/scene-spec';
 import { ProjectBriefSchema } from '@geovideo/ai-script/brief';
 import { hasValidApiKey, requireApiKey } from './auth.js';
@@ -15,6 +16,7 @@ import {
   unprocessable,
   unsupportedMedia,
 } from './errors.js';
+import { GeocodeError, osrmLimiter, politeFetch, searchPlaces } from './geo.js';
 import { json, readJson, serveR2Object } from './http.js';
 import { ID_RE, SLUG_RE, newAssetId, newRenderId, randomSlugSuffix, slugify } from './ids.js';
 import { isTerminal } from './models.js';
@@ -233,7 +235,13 @@ async function createProject({ request, ctx }: RouteRequest): Promise<Response> 
 async function listProjects({ url, ctx }: RouteRequest): Promise<Response> {
   const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit') ?? 50) || 50));
   const offset = Math.max(0, Number(url.searchParams.get('offset') ?? 0) || 0);
-  return json({ projects: await ctx.repo.listProjects(limit, offset), limit, offset });
+  const projects = await ctx.repo.listProjects(limit, offset);
+  const latest = await ctx.repo.latestRenders(projects.map((p) => p.id));
+  return json({
+    projects: projects.map((p) => ({ ...p, lastRender: latest.get(p.id) ?? null })),
+    limit,
+    offset,
+  });
 }
 
 async function getProject({ params, ctx }: RouteRequest): Promise<Response> {
@@ -526,9 +534,159 @@ async function health({ request, ctx }: RouteRequest): Promise<Response> {
   return json(base);
 }
 
+// ------------------------------------------------------------------ geo proxies
+
+export const SERVICE_NAME = 'geovideo-api';
+export const SERVICE_VERSION = '0.1.0';
+export const DOCS_URL = 'https://github.com/phamthanhloc92vn/GEO-VIDEO-MAPS#readme';
+
+async function root({ ctx }: RouteRequest): Promise<Response> {
+  const base = ctx.config.publicBaseUrl;
+  return json({
+    name: SERVICE_NAME,
+    version: SERVICE_VERSION,
+    description:
+      'API tạo video bản đồ bất động sản (GeoVideo Maps). Cần khoá API (Bearer) để dùng.',
+    links: { health: `${base}/health`, docs: DOCS_URL },
+  });
+}
+
+function parseNear(raw: string | null): [number, number] | undefined {
+  if (raw === null || raw.trim() === '') return undefined;
+  const m = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(raw);
+  const lng = m ? Number(m[1]) : NaN;
+  const lat = m ? Number(m[2]) : NaN;
+  if (!(lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90)) {
+    throw badRequest('invalid_near', 'near phải có dạng "kinh độ,vĩ độ", ví dụ 106.7655,10.8467.');
+  }
+  return [lng, lat];
+}
+
+async function geoSearch({ url, ctx }: RouteRequest): Promise<Response> {
+  const q = (url.searchParams.get('q') ?? '').trim().replace(/\s+/g, ' ');
+  if (q.length < 2 || q.length > 200) {
+    throw badRequest('invalid_query', 'q (địa chỉ cần tìm) phải dài 2 đến 200 ký tự.');
+  }
+  const near = parseNear(url.searchParams.get('near'));
+  const radiusRaw = url.searchParams.get('radiusKm');
+  let radiusKm: number | undefined;
+  if (radiusRaw !== null && radiusRaw !== '') {
+    radiusKm = Number(radiusRaw);
+    if (!Number.isFinite(radiusKm) || radiusKm < 0.1 || radiusKm > 200) {
+      throw badRequest('invalid_radius', 'radiusKm phải nằm trong khoảng 0,1 đến 200.');
+    }
+  }
+  try {
+    const results = await searchPlaces(ctx.geo, {
+      q,
+      ...(near ? { near } : {}),
+      ...(radiusKm !== undefined ? { radiusKm } : {}),
+    });
+    return json({ query: q, results }, { headers: { 'cache-control': 'private, max-age=300' } });
+  } catch (error) {
+    if (error instanceof GeocodeError) {
+      throw new ApiError(
+        502,
+        'geocode_unavailable',
+        'Dịch vụ tìm địa chỉ (OpenStreetMap Nominatim) đang không trả lời. Thử lại sau ít phút.',
+      );
+    }
+    throw error;
+  }
+}
+
+function withoutRoute<T extends { route?: unknown }>(dest: T): Omit<T, 'route'> {
+  const copy = { ...dest };
+  delete copy.route;
+  return copy;
+}
+
+/** Public OSRM demo server asks for politeness: cap the work of one call. */
+const MAX_ROUTES_PER_CALL = 10;
+
+const RoutesBody = z.strictObject({
+  spec: z.unknown(),
+  /** Recompute routes (and minutes) even when the destinations already have them. */
+  force: z.boolean().optional(),
+  /** Only this connectivity scene. */
+  sceneId: z.string().min(1).max(100).optional(),
+});
+
+async function geoRoutes({ request, ctx }: RouteRequest): Promise<Response> {
+  const body = parseBody(RoutesBody, await readJson(request, ctx.config.maxJsonBytes));
+  const input = validateSpec(body.spec);
+  const targets = (scene: VideoSpec['scenes'][number]) =>
+    scene.type === 'connectivity' && (!body.sceneId || scene.id === body.sceneId);
+  if (body.sceneId && !input.scenes.some((s) => s.id === body.sceneId && targets(s))) {
+    throw unprocessable('scene_not_found', `Không có scene kết nối "${body.sceneId}".`);
+  }
+  // force: forget the baked routes of the target scenes so that resolveRoutes fetches them again
+  const prepared: VideoSpec = body.force
+    ? {
+        ...input,
+        scenes: input.scenes.map((s) =>
+          s.type === 'connectivity' && targets(s)
+            ? { ...s, destinations: s.destinations.map((d) => withoutRoute(d)) }
+            : s,
+        ),
+      }
+    : input;
+  const pending = prepared.scenes.reduce(
+    (n, s) =>
+      s.type === 'connectivity' && targets(s)
+        ? n + s.destinations.filter((d) => !d.route).length
+        : n,
+    0,
+  );
+  if (pending > MAX_ROUTES_PER_CALL) {
+    throw unprocessable(
+      'too_many_routes',
+      `Mỗi lần chỉ lấy tối đa ${MAX_ROUTES_PER_CALL} đường đi (đang cần ${pending}). Chọn từng scene.`,
+    );
+  }
+  const only = body.sceneId;
+  const result = await resolveRoutes(
+    { scenes: prepared.scenes.filter((s) => s.type === 'connectivity' && targets(s)) },
+    { fetch: politeFetch(ctx.geo, osrmLimiter, false) },
+  );
+  const minutes = new Map(result.details.map((d) => [`${d.sceneId}#${d.destinationIndex}`, d]));
+  const resolvedScenes = new Map(result.spec.scenes.map((s) => [s.id, s]));
+  const scenes = prepared.scenes.map((scene) => {
+    const done = resolvedScenes.get(scene.id);
+    if (
+      scene.type !== 'connectivity' ||
+      done?.type !== 'connectivity' ||
+      (only && scene.id !== only)
+    ) {
+      return scene;
+    }
+    return {
+      ...scene,
+      destinations: done.destinations.map((dest, i) => {
+        const d = minutes.get(`${scene.id}#${i}`);
+        // fresh minutes only where none were typed (force replaces them)
+        return d && (body.force || dest.travelMinutes === undefined)
+          ? { ...dest, travelMinutes: d.travelMinutes }
+          : dest;
+      }),
+    };
+  });
+  const spec = validateSpec({ ...prepared, scenes });
+  return json({
+    spec,
+    resolved: result.resolved,
+    skipped: result.skipped,
+    warnings: result.warnings,
+    details: result.details,
+  });
+}
+
 // ------------------------------------------------------------------ table
 
 const ROUTES: Route[] = [
+  { method: 'GET', pattern: /^\/$/, auth: 'none', handler: root },
+  { method: 'GET', pattern: /^\/geo\/search$/, auth: 'bearer', handler: geoSearch },
+  { method: 'POST', pattern: /^\/geo\/routes$/, auth: 'bearer', handler: geoRoutes },
   { method: 'GET', pattern: /^\/health$/, auth: 'none', handler: health },
   { method: 'POST', pattern: /^\/projects$/, auth: 'bearer', handler: createProject },
   { method: 'GET', pattern: /^\/projects$/, auth: 'bearer', handler: listProjects },

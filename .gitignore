@@ -27,3 +27,8 @@ workspace/
 .dev.vars.*
 !.dev.vars.example
 .wrangler/
+
+# Web editor (apps/web): copied by apps/web/scripts/copy-assets.mjs
+apps/web/public/maplibre-gl-worker.mjs
+apps/web/public/sample/
+apps/web/.env.local

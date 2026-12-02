@@ -13,6 +13,7 @@ GEO-VIDEO-MAPS/
 │  ├─ tts-lambda/         # @geovideo/tts-lambda: Lambda Node 22 tạo giọng đọc + SRT (Piper / FPT.AI), server local, scripts/package.mjs
 │  ├─ render-worker/      # @geovideo/render-worker: VideoSpec -> MP4 (CLI + API + chế độ `serve` HTTP cho Worker, Node)
 │  ├─ mcp-server/         # @geovideo/mcp-server: MCP server (stdio) để Claude viết/xem trước/render video; src/ (tools, hàng đợi, an toàn đường dẫn), scripts/smoke.mjs
+│  ├─ web/                # @geovideo/web: trình soạn thảo web (Vite + React 19 + Remotion Player + MapLibre), tĩnh, deploy bằng Workers static assets
 │  └─ studio/             # @geovideo/studio: dự án Remotion (Studio xem trước + render still)
 │     ├─ public/sample/   # tài nguyên mẫu (SVG tự vẽ + nhạc nền .m4a), phục vụ qua staticFile
 │     ├─ scripts/         # copy-maplibre-worker.mjs, make-sample-music.mjs (sinh nhạc nền mẫu)
@@ -104,6 +105,80 @@ Cả năm scene dưới đây vẽ bằng React/CSS/SVG thuần (không cần In
 
 Các scene phát nối tiếp nhau. `transition` của một scene chồng lên phần cuối của scene **liền trước** đúng `transition.durationSec` giây: `start[i] = end[i-1] - transition.durationSec`. Transition của scene đầu tiên bị bỏ qua; `type: "none"` là cắt thẳng (không chồng). Tổng thời lượng = tổng `durationSec` trừ tổng phần chồng.
 
+## Web editor
+
+`apps/web` (`@geovideo/web`) là web app tĩnh (Vite + React 19 + TypeScript) dành cho nhân viên không rành kỹ thuật. Giao diện tiếng Việt, gọi thẳng REST API của `apps/api` từ trình duyệt.
+
+**Các màn hình**
+
+| Màn hình        | Việc làm                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Kết nối         | Nhập địa chỉ API (mặc định `VITE_API_BASE`) + khoá API; kiểm tra `/health` và một lệnh có khoá; khoá nằm trong `sessionStorage`, tuỳ chọn "Nhớ trên máy này" dùng `localStorage`; "Đăng xuất" xoá khoá ở cả hai nơi và các bản nháp. Khi API thiếu bí mật, hiện rõ thông báo `misconfigured`.                                                                                                                                                    |
+| Dự án           | Danh sách (tên, cập nhật, trạng thái render gần nhất), tạo mới từ video mẫu (tên, địa chỉ, giá, hotline, vị trí) hoặc nhập VideoSpec JSON (dán hoặc chọn file; lỗi hiện theo từng đường dẫn).                                                                                                                                                                                                                                                    |
+| Trình chỉnh sửa | Trái: danh sách cảnh dạng "tuyến đường" (kéo thả, thêm, nhân đôi, xoá). Giữa: xem trước `VideoComposition` trực tiếp bằng `@remotion/player` + dòng thời gian bấm để nhảy tới cảnh. Phải: tab Cảnh (form theo từng loại cảnh, gợi ý từ/giây của lời đọc), Dự án (thương hiệu, tỉ lệ khung hình, nhạc, giọng, phụ đề, vị trí), Tài nguyên (tải ảnh/nhạc có thanh tiến độ), Render (chất lượng, giọng, tiến độ, huỷ, xem và tải MP4/SRT, lịch sử). |
+
+Còn có: hoàn tác/làm lại (Ctrl+Z / Ctrl+Y), lưu rõ ràng (Ctrl+S, `PUT /projects/:id`), cảnh báo khi rời trang chưa lưu, bản nháp tự lưu trong `localStorage` theo từng dự án, kiểm tra hợp lệ trực tiếp bằng `parseVideoSpec` (chặn lưu/render khi sai; xem trước dùng bản hợp lệ gần nhất), chọn vị trí bằng bản đồ MapLibre (OpenFreeMap) và tìm địa chỉ qua API, nút "Lấy đường đi".
+
+### Chạy trên máy (3 cửa sổ terminal)
+
+```powershell
+# 0) một lần: npm install; npm run build; npm run setup:piper
+# 1) dịch vụ render + giọng đọc local (2 terminal, hoặc bỏ qua nếu chỉ muốn sửa và xem trước)
+$env:RENDER_SERVICE_SECRET = "dev-local-render-secret-0123456789"; npm run serve -w @geovideo/render-worker   # 127.0.0.1:8791
+$env:TTS_SECRET = "dev-tts-secret-0123456789abcdef";               npm run serve -w @geovideo/tts-lambda      # 127.0.0.1:8792
+
+# 2) API (apps/api): tạo .dev.vars từ mẫu, áp migration D1 cục bộ, chạy wrangler dev
+cd apps/api; copy .dev.vars.example .dev.vars; npx wrangler d1 migrations apply geovideo --local
+npx wrangler dev --var TTS_STORE:inline --var TTS_URL:http://127.0.0.1:8792/ --var LOCAL_RENDER_URL:http://127.0.0.1:8791 --var RENDER_BACKEND:local --var PUBLIC_BASE_URL:http://127.0.0.1:8787 --var CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173
+
+# 3) web editor (từ thư mục gốc)
+npm run dev -w @geovideo/web     # http://localhost:5173, API mặc định http://127.0.0.1:8787
+```
+
+Mở `http://localhost:5173`, nhập khoá API (`API_KEY` trong `.dev.vars`, mẫu là `dev-api-key-0123456789abcdef0123`). `predev`/`prebuild` copy `maplibre-gl-worker.mjs` và `sample/` (từ `apps/studio/public`) vào `apps/web/public/` (đã `.gitignore`).
+
+### Biến môi trường (build time)
+
+| Tên             | Ý nghĩa                                                                                                                                                                                                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_API_BASE` | Địa chỉ API mặc định điền sẵn ở màn hình Kết nối. Dev mặc định `http://127.0.0.1:8787`. Chỉ biến `VITE_*` vào trình duyệt: **không bao giờ** đặt khoá API ở đây. Mẫu: `apps/web/env.example` (chép thành `.env.local`). |
+
+### Build và deploy (Cloudflare Workers static assets)
+
+`npm run build -w @geovideo/web` tạo `apps/web/dist`. `apps/web/wrangler.toml` (tên `geo-video-maps-web`) phục vụ thư mục đó với `not_found_handling = "single-page-application"`. **Chưa deploy**. Khi deploy bằng Workers Builds:
+
+- Root directory: `/`
+- Build command: `npx turbo run build --filter=@geovideo/web...`
+- Deploy command: `npm run deploy -w @geovideo/web`
+- Biến build: `VITE_API_BASE` = địa chỉ Worker API thật.
+
+Kích thước build (gzip): trang chính khoảng 120 KB; Remotion Player (khoảng 156 KB) và MapLibre (khoảng 299 KB) tải riêng khi mở dự án / mở bản đồ.
+
+### CORS của API
+
+Trình duyệt gọi thẳng API nên **`CORS_ALLOWED_ORIGINS` của API phải có origin của web app**: `https://geo-video-maps-web.<tài-khoản>.workers.dev` (hoặc tên miền riêng) và `http://localhost:5173` khi chạy dev. `apps/api/wrangler.toml` đã ghi sẵn hai giá trị này; sửa nếu tên miền khác rồi deploy lại API. Đúng từng origin (scheme + host + port), `*` bị bỏ qua. Nếu thiếu, màn hình Kết nối báo "Không kết nối được tới API" kèm hướng dẫn thêm origin.
+
+### API bổ sung ở bước 8
+
+| Đường dẫn                                       | Việc làm                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /`                                         | Công khai: JSON thông tin dịch vụ (tên, phiên bản, liên kết `/health` và tài liệu).                                                                                                                                                                                                                                                                                                              |
+| `GET /geo/search?q=&near=lng,lat&radiusKm=`     | Tìm địa chỉ qua Nominatim (dùng chung `Geocoder` của `geo-services`): User-Agent `geovideo-maps/0.1 (+https://github.com/phamthanhloc92vn/GEO-VIDEO-MAPS)`, tối đa 1 yêu cầu/giây mỗi isolate (đặt chỗ theo khe thời gian), lưu đệm bằng Cache API (và LRU trong isolate vì Cache API không hoạt động trên `*.workers.dev`). Chỉ chữ người dùng gõ đi ra ngoài, không chuyển tiếp header hay IP. |
+| `POST /geo/routes` `{ spec, force?, sceneId? }` | Điền `route` và `travelMinutes` (còn thiếu) cho cảnh kết nối qua OSRM, trả `{ spec, resolved, skipped, warnings, details }`. Tối đa 10 đường mỗi lần, 1 yêu cầu OSRM/giây. Đã chạy được trong workerd.                                                                                                                                                                                           |
+| `GET /projects`                                 | Mỗi dự án có thêm `lastRender` (id, state, progress, updatedAt).                                                                                                                                                                                                                                                                                                                                 |
+
+### Bảo mật
+
+Khoá API nằm trong trình duyệt nên **chỉ phù hợp dùng nội bộ cho nhân viên tin cậy**: ai có khoá là dùng được toàn bộ API. Bước tiếp theo nên làm là đăng nhập thật nhiều người dùng, khuyến nghị **Cloudflare Access** đặt trước cả web app lẫn API (API khi đó kiểm tra JWT của Access thay cho khoá chung).
+
+### Giấy phép Remotion
+
+Nhúng `@remotion/player` vào sản phẩm thuộc phạm vi giấy phép công ty của Remotion: **công ty có từ 4 người trở lên cần Company License** (xem mục "Giấy phép Remotion" ở trên). Player in một dòng nhắc trong console cho tới khi bạn đặt `acknowledgeRemotionLicense`; code không tự đặt cờ này.
+
+### Kiểm thử
+
+`npm test -w @geovideo/web` (vitest + Testing Library + jsdom, không dùng mạng): reducer chỉnh sửa spec (sắp xếp/thêm/xoá giữ spec hợp lệ), form -> spec theo từng loại cảnh, gợi ý từ/giây, API client (header, ánh xạ lỗi, polling lùi cấp số nhân bằng fake timer), lưu khoá (session/local, đăng xuất), kiểm tra khi nhập JSON, panel render.
+
 ## Lộ trình giai đoạn 1
 
 - [x] **Bước 1 - `scene-spec`**: schema VideoSpec (zod v4), validate, timeline, JSON Schema, ví dụ.
@@ -121,6 +196,7 @@ Các scene phát nối tiếp nhau. `transition` của một scene chồng lên 
 - [x] **Giai đoạn 2, bước 6 - MCP server**: `apps/mcp-server` cho Claude Desktop / Claude Code (`.mcp.json`): Claude tự viết brief + kịch bản, server kiểm tra spec, tra toạ độ, lấy đường đi, xem trước khung hình (trả ảnh), render nền (hàng đợi) kèm giọng đọc và phụ đề. Xem mục "MCP server — để Claude dựng video".
 - [x] **Giai đoạn 2, bước 7, phần A - Backend đám mây (build + test trên máy này)**: Cloudflare Worker `apps/api` (REST, D1, R2, Queues, ký URL, máy trạng thái hàng đợi), adapter Remotion Lambda (`gl: swangle`, ghi thẳng R2) và adapter `local`, TTS Lambda `apps/tts-lambda`, chế độ `serve` của `render-worker`. Chạy trọn luồng bằng `wrangler dev` + Piper + Remotion (`npm run e2e:local -w @geovideo/api`). Xem mục "Triển khai Cloudflare + Remotion Lambda".
 - [ ] **Giai đoạn 2, bước 7, phần B - Triển khai thật**: tạo tài nguyên Cloudflare/AWS, deploy Worker, Remotion Lambda và TTS Lambda (checklist trong mục trên; cần tài khoản của bạn).
+- [x] **Giai đoạn 2, bước 8 - Web editor**: `apps/web` cho nhân viên bất động sản (giao diện tiếng Việt): kết nối API, danh sách dự án, tạo từ mẫu hoặc nhập VideoSpec JSON, trình chỉnh sửa (danh sách cảnh kéo thả, xem trước Remotion Player, form theo từng loại cảnh, chọn vị trí trên bản đồ, tìm địa chỉ, lấy đường đi, tải ảnh), render và tải MP4/SRT. API thêm `GET /`, `GET /geo/search`, `POST /geo/routes`. Xem mục "Web editor".
 
 ## Giọng đọc và phụ đề (Piper TTS)
 
