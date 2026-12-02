@@ -7,6 +7,8 @@ main = "src/index.ts"
 compatibility_date = "2026-06-01"
 # nodejs_compat: needed by @remotion/lambda/client (AWS SDK + Buffer + process.env)
 compatibility_flags = ["nodejs_compat"]
+# No per-version preview URLs: the API is only reachable at its workers.dev address.
+preview_urls = false
 
 # esbuild shim `createRequire(import.meta.url)` throws in workerd (import.meta.url is undefined);
 # defining it makes the Remotion Lambda client load (verified with `wrangler dev`, see README).
@@ -14,7 +16,7 @@ compatibility_flags = ["nodejs_compat"]
 "import.meta.url" = "\"file:///geovideo-api.js\""
 
 [vars]
-PUBLIC_BASE_URL = "https://geo-video-maps.SUBDOMAIN.workers.dev"
+PUBLIC_BASE_URL = "https://geo-video-maps.phamthanhloc92vn.workers.dev"
 CORS_ALLOWED_ORIGINS = "http://localhost:5173"
 ASSET_URL_MODE = "signed"
 RENDER_BACKEND = "lambda"
