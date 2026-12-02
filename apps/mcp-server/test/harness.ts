@@ -205,7 +205,8 @@ export async function makeHarness(options: HarnessOptions = {}): Promise<Harness
       await app.queue.whenIdle();
       await client.close();
       await app.server.close();
-      await rm(dir, { recursive: true, force: true });
+      // Job records are written fire-and-forget after a job settles; retry until they are flushed.
+      await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
     },
   };
 }

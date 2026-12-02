@@ -1,0 +1,64 @@
+# GeoVideo API (Cloudflare Worker): REST API + queue consumer + reaper cron in one Worker.
+# All ids below are PLACEHOLDERS. Phần B of the README replaces them with the real ones
+# (`wrangler d1 create`, `wrangler r2 bucket create`, `wrangler queues create`).
+# Secrets are NEVER written here: `wrangler secret put NAME` (production) or .dev.vars (local).
+name = "geovideo-api"
+main = "src/index.ts"
+compatibility_date = "2026-06-01"
+# nodejs_compat: needed by @remotion/lambda/client (AWS SDK + Buffer + process.env)
+compatibility_flags = ["nodejs_compat"]
+
+# esbuild shim `createRequire(import.meta.url)` throws in workerd (import.meta.url is undefined);
+# defining it makes the Remotion Lambda client load (verified with `wrangler dev`, see README).
+[define]
+"import.meta.url" = "\"file:///geovideo-api.js\""
+
+[vars]
+PUBLIC_BASE_URL = "https://geovideo-api.example.workers.dev"
+CORS_ALLOWED_ORIGINS = "http://localhost:5173"
+ASSET_URL_MODE = "signed"
+RENDER_BACKEND = "lambda"
+TTS_STORE = "s3"
+POLL_SECONDS = "5"
+MAX_ACTIVE_RENDERS = "5"
+RENDER_TIMEOUT_MINUTES = "45"
+# Remotion Lambda (values from `npx remotion lambda functions deploy` / `sites create`)
+REMOTION_REGION = "ap-southeast-1"
+REMOTION_FUNCTION_NAME = "remotion-render-PLACEHOLDER"
+REMOTION_SERVE_URL = "https://remotionlambda-PLACEHOLDER.s3.ap-southeast-1.amazonaws.com/sites/geovideo/index.html"
+REMOTION_COMPOSITION = "RealEstateVideo"
+# R2 S3 API (account id in the endpoint) + bucket the Lambda writes the MP4 to
+R2_ENDPOINT = "https://ACCOUNT_ID.r2.cloudflarestorage.com"
+R2_BUCKET_NAME = "geo-video-maps"
+# TTS function URL (Lambda Function URL of apps/tts-lambda)
+TTS_URL = "https://PLACEHOLDER.lambda-url.ap-southeast-1.on.aws/"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "geovideo"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "geo-video-maps"
+
+[[queues.producers]]
+binding = "RENDER_QUEUE"
+queue = "geovideo-render"
+
+[[queues.consumers]]
+queue = "geovideo-render"
+# one message at a time: a voice-over step can take minutes and must not hold up other renders' polls
+max_batch_size = 1
+max_batch_timeout = 1
+# our own retry/backoff lives in the state machine; Queues retries only cover infrastructure errors
+max_retries = 3
+dead_letter_queue = "geovideo-render-dlq"
+
+# reaper: restarts renders whose queue message was lost (see queue/machine.ts reapStalled)
+[triggers]
+crons = ["*/5 * * * *"]
+
+[observability]
+enabled = true

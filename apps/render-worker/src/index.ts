@@ -9,3 +9,4 @@ export * from './routes.js';
 export * from './spec-source.js';
 export * from './still.js';
 export * from './voiceover.js';
+export * from './service.js';

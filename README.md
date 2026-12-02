@@ -9,7 +9,9 @@ Hợp đồng trung tâm giữa trình soạn thảo, AI và MCP server là mộ
 ```
 GEO-VIDEO-MAPS/
 ├─ apps/
-│  ├─ render-worker/      # @geovideo/render-worker: VideoSpec -> MP4 (CLI + API, Node)
+│  ├─ api/                # @geovideo/api: Cloudflare Worker (REST + D1 + R2 + Queues), điều phối giọng đọc + render, adapter Remotion Lambda / render local; wrangler.toml, migrations/, scripts/ (e2e:local, e2e:lambda-emulated)
+│  ├─ tts-lambda/         # @geovideo/tts-lambda: Lambda Node 22 tạo giọng đọc + SRT (Piper / FPT.AI), server local, scripts/package.mjs
+│  ├─ render-worker/      # @geovideo/render-worker: VideoSpec -> MP4 (CLI + API + chế độ `serve` HTTP cho Worker, Node)
 │  ├─ mcp-server/         # @geovideo/mcp-server: MCP server (stdio) để Claude viết/xem trước/render video; src/ (tools, hàng đợi, an toàn đường dẫn), scripts/smoke.mjs
 │  └─ studio/             # @geovideo/studio: dự án Remotion (Studio xem trước + render still)
 │     ├─ public/sample/   # tài nguyên mẫu (SVG tự vẽ + nhạc nền .m4a), phục vụ qua staticFile
@@ -17,6 +19,7 @@ GEO-VIDEO-MAPS/
 │     ├─ src/             # index.ts (registerRoot), Root.tsx (RealEstateVideo, GlobeZoomOnly, LocationOnly, ConnectivityOnly)
 │     └─ remotion.config.ts
 ├─ packages/
+│  ├─ cloud-contract/     # @geovideo/cloud-contract: hợp đồng HTTP (zod) giữa Worker, TTS Lambda và dịch vụ render local
 │  ├─ geo/                # @geovideo/geo: toán địa lý thuần TS (Mercator, haversine, flyTo, sampleCamera, tiện ích đường line)
 │  │  ├─ src/             # mercator, distance, line (cắt/đơn giản hoá/cung cong), easing, flyto, camera-path
 │  │  └─ test/            # vitest
@@ -116,6 +119,8 @@ Các scene phát nối tiếp nhau. `transition` của một scene chồng lên 
 - [x] **Giai đoạn 2, bước 4 - AI viết kịch bản**: từ brief ngắn của sales, Claude (`claude-opus-5-5`) soạn bản nháp kịch bản; toạ độ dự án/tiện ích tra bằng Nominatim (OpenStreetMap), đường đi và thời gian di chuyển thật từ OSRM, rồi dựng + kiểm tra thành VideoSpec hợp lệ. Package mới `@geovideo/geo-services` (routes chuyển từ render-worker sang, thêm geocode + duration) và `@geovideo/ai-script`. Xem mục "AI viết kịch bản" bên dưới.
 - [x] **Giai đoạn 2, bước 5 - Giọng đọc tiếng Việt (Piper TTS) + phụ đề**: `@geovideo/voiceover` chuẩn hoá chữ cho TTS (số, ngày, điện thoại, m², %, từ viết tắt, từ điển phát âm), tạo giọng đọc từng scene bằng Piper (cache theo hash), kéo dài scene cho vừa lời đọc, tạo phụ đề (SRT + chữ cứng trên video), hạ nhạc nền chỉ khi có người nói, ghi công giọng (CC BY 4.0) ở scene cuối. Xem mục "Giọng đọc và phụ đề".
 - [x] **Giai đoạn 2, bước 6 - MCP server**: `apps/mcp-server` cho Claude Desktop / Claude Code (`.mcp.json`): Claude tự viết brief + kịch bản, server kiểm tra spec, tra toạ độ, lấy đường đi, xem trước khung hình (trả ảnh), render nền (hàng đợi) kèm giọng đọc và phụ đề. Xem mục "MCP server — để Claude dựng video".
+- [x] **Giai đoạn 2, bước 7, phần A - Backend đám mây (build + test trên máy này)**: Cloudflare Worker `apps/api` (REST, D1, R2, Queues, ký URL, máy trạng thái hàng đợi), adapter Remotion Lambda (`gl: swangle`, ghi thẳng R2) và adapter `local`, TTS Lambda `apps/tts-lambda`, chế độ `serve` của `render-worker`. Chạy trọn luồng bằng `wrangler dev` + Piper + Remotion (`npm run e2e:local -w @geovideo/api`). Xem mục "Triển khai Cloudflare + Remotion Lambda".
+- [ ] **Giai đoạn 2, bước 7, phần B - Triển khai thật**: tạo tài nguyên Cloudflare/AWS, deploy Worker, Remotion Lambda và TTS Lambda (checklist trong mục trên; cần tài khoản của bạn).
 
 ## Giọng đọc và phụ đề (Piper TTS)
 
@@ -369,3 +374,221 @@ Ngoài ra: resource `geovideo://schema/video-spec`, `geovideo://schema/project-b
 ### Kiểm thử
 
 `npm test -w @geovideo/mcp-server` (không mạng, không render thật): dùng cặp client/server trong bộ nhớ (`InMemoryTransport`) để liệt kê tool, gọi `get_authoring_guide`, `get_example`, `validate_spec` (hợp lệ/không hợp lệ), an toàn đường dẫn (`..`, tuyệt đối ngoài workspace, ổ đĩa, UNC, junction), máy trạng thái hàng đợi với renderer giả, `preview_frame` với renderer ảnh giả (kiểm tra khối ảnh), `build_spec_from_brief` với Nominatim/OSRM giả. `npm run smoke -w @geovideo/mcp-server` chạy server **đã build** qua stdio thật với `StdioClientTransport`: liệt kê tool, `get_authoring_guide`, `validate_spec`, `preview_frame` thật một khung hình scene kết nối, `render_video` `preview720` + giọng Piper, hỏi `get_render_status` tới khi xong, `ffprobe` file mp4.
+
+## Triển khai Cloudflare + Remotion Lambda
+
+> **Trạng thái**: Giai đoạn 2, bước 7, **phần A** (backend đám mây build + test **trên máy này**) đã xong. **Phần B** (tạo tài khoản/hạ tầng thật và deploy) **chưa làm**: máy phát triển không có tài khoản AWS hay Cloudflare, nên mọi hành vi thật của AWS/Cloudflare (Lambda, R2 qua S3 API, Queues, D1 trên máy chủ Cloudflare, giá, hiệu năng bản đồ WebGL trên `swangle`) **chưa được kiểm chứng**. Những gì đã chạy thật được liệt kê ở mục "Đã kiểm chứng / chưa kiểm chứng" bên dưới.
+
+### Kiến trúc
+
+```
+                         ┌─────────────────── Cloudflare ────────────────────┐
+ Web app / MCP / curl ──▶│  Worker API  (apps/api)                            │
+   Authorization: Bearer │   REST + auth + CORS + upload + link ký            │
+                         │        │ D1 (projects, assets, renders)            │
+                         │        │ R2 (ảnh tải lên, clip giọng, SRT, MP4)    │
+                         │        ▼                                           │
+                         │   Queue "geovideo-render" ──▶ consumer (cùng Worker)│
+                         │      máy trạng thái: voiceover ─▶ render ─▶ done   │
+                         └───────┬───────────────────────────┬────────────────┘
+                                 │ HTTPS (x-api-key)         │ SDK Remotion (SigV4)
+                                 ▼                           ▼
+                  TTS Lambda (apps/tts-lambda)      Remotion Lambda (ap-southeast-1)
+                  Piper / FPT.AI + ffmpeg           renderMediaOnLambda, gl: swangle
+                  clip .m4a + SRT ──▶ R2 (S3 API)   MP4 ──▶ R2 (S3 API, privacy no-acl)
+```
+
+Hai nhánh render dùng chung một giao diện `RenderBackend` (`apps/api/src/backends/`):
+
+| Backend  | Dùng khi                           | Cách chạy                                                                                                                               |
+| -------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `lambda` | Production                         | Worker gọi `renderMediaOnLambda` / `getRenderProgress` / `cancelRenderOnLambda` của `@remotion/lambda/client` (bundle thẳng vào Worker) |
+| `local`  | Phát triển, dự phòng, chạy trên PC | Worker gọi HTTP tới `render-worker serve` (Node + Chrome + Piper trên máy này), rồi kéo MP4 vào R2                                      |
+
+Giọng đọc (`TtsBackend`) luôn qua một hàm HTTP: **TTS Lambda** (production, `apps/tts-lambda`) hoặc **TTS local** (`npm run serve -w @geovideo/tts-lambda`, cùng mã handler, chạy Piper Windows).
+
+#### Cái gì chạy ở đâu (workerd / Node / Lambda)
+
+| Thành phần                                                                                         | Chạy ở                                         | Ghi chú                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| API REST, auth, CORS, ký URL, upload R2, D1, máy trạng thái hàng đợi, adapter `lambda`/`local`/TTS | **workerd** (Cloudflare Worker)                | Toàn bộ chỉ dùng `fetch`, Web Crypto, D1, R2, Queues. Đã chạy thật trong `wrangler dev` (workerd).                                          |
+| `@remotion/lambda/client` (gọi Lambda)                                                             | **workerd** với `nodejs_compat`                | Bundle được và chạy được (đã kiểm chứng với Lambda **giả** trên máy này, xem dưới). Cần `[define] "import.meta.url"` trong `wrangler.toml`. |
+| Piper, ffmpeg (loudnorm), FPT.AI + loudnorm, tạo SRT                                               | **Node 22** (TTS Lambda / `serve`)             | workerd không có `child_process`/ffmpeg.                                                                                                    |
+| Remotion render (Chrome + ffmpeg)                                                                  | **Remotion Lambda** hoặc `render-worker serve` | —                                                                                                                                           |
+
+**Vì sao FPT.AI cũng đi qua TTS Lambda** (không gọi thẳng từ Worker): lớp gọi FPT.AI có sẵn (`packages/voiceover/src/fptai.ts`) chỉ dùng `fetch` nhưng nằm trong cùng gói với `child_process`/`fs`; quan trọng hơn, mp3 của FPT.AI phải qua **loudnorm bằng ffmpeg** (cắt khoảng lặng, -15 LUFS) để âm lượng đều như Piper, mà workerd không có ffmpeg. Gọi thẳng từ Worker sẽ trả mp3 **chưa chuẩn hoá** (to nhỏ khác Piper, lệch công thức hạ nhạc nền). Nên chọn: một đường duy nhất qua TTS Lambda, key `FPT_AI_API_KEY` chỉ nằm trong biến môi trường của Lambda, Worker không bao giờ giữ key đó. Đánh đổi: thêm một bước HTTP và Lambda phải chờ FPT.AI (tối đa 180 s mỗi đoạn, Lambda cho tới 15 phút).
+
+#### Kết quả kiểm tra khả năng chạy `@remotion/lambda/client` trong workerd
+
+- `wrangler deploy --dry-run` bundle thành công (compatibility_date `2026-06-01`, cờ `nodejs_compat`).
+- Lần đầu chạy lỗi `Incorrect type for 'path'... createRequire (import.meta.url)`: esbuild chèn `createRequire(import.meta.url)` mà workerd không có `import.meta.url`. **Cách sửa đã kiểm chứng**: `[define] "import.meta.url" = "\"file:///geovideo-api.js\""` trong `wrangler.toml` (đã có sẵn).
+- Sau đó, trong `wrangler dev` (workerd thật), `renderMediaOnLambda` gửi được yêu cầu `Invoke` ký SigV4 tới một Lambda **giả** (biến `AWS_ENDPOINT_URL_LAMBDA` trỏ về `127.0.0.1`), `getRenderProgress` đọc đúng JSON trạng thái, `process.env` được nạp từ secret của Worker, `Buffer`/`TextDecoder` hoạt động. Chạy lại bằng `npm run e2e:lambda-emulated -w @geovideo/api`.
+- **Chưa kiểm chứng**: gọi tới Lambda/S3 AWS thật; `inputProps` quá lớn (> khoảng 200 KB, Remotion sẽ tải lên S3 của AWS thay vì nhúng, spec ví dụ chỉ ~30 KB); cold start thực tế (bundle Remotion được nạp lười, chỉ khi có render).
+- Nếu sau này `@remotion/lambda/client` không chạy được trong workerd (đổi phiên bản), phương án dự phòng là đặt đoạn gọi Remotion vào một dịch vụ Node nhỏ (ví dụ chính TTS Lambda hoặc một Lambda "dispatcher") và để Worker gọi nó qua HTTPS: giao diện `RenderBackend` đã tách sẵn nên chỉ thêm một adapter. Không dùng cách gọi `Invoke` tự ký bằng `aws4fetch`, vì payload `start` của Remotion không phải API ổn định/được tài liệu hoá.
+
+### Giấy phép Remotion (quan trọng)
+
+Remotion **không miễn phí cho mọi trường hợp**: cá nhân và nhóm nhỏ dùng miễn phí, nhưng **công ty có từ 4 người trở lên cần Company License** (và render đám mây qua Lambda có gói "Automators" tính theo mỗi lần render). Theo thông tin bạn cung cấp: Automators khoảng **$0,01 mỗi lượt render, tối thiểu $100/tháng** cho nhóm từ 4 người. Hãy **tự kiểm tra lại điều khoản và giá hiện hành** ở https://www.remotion.pro trước khi chạy cho công ty. Mã đã hỗ trợ sẵn: đặt secret `REMOTION_LICENSE_KEY` (`wrangler secret put REMOTION_LICENSE_KEY`) thì Worker truyền `licenseKey` vào `renderMediaOnLambda` (tham số có trong `@remotion/lambda@4.0.548`, đã kiểm tra bằng kiểu TypeScript); không đặt thì không truyền gì.
+
+### API (apps/api)
+
+Tất cả trả JSON; lỗi luôn có dạng `{ "error": { "code": "...", "message": "tiếng Việt", "details"?: ... } }`. Trừ `GET /health` và các liên kết đã ký, mọi đường dẫn cần `Authorization: Bearer <API_KEY>`.
+
+| Phương thức + đường dẫn              | Việc làm                                                                                                                                                                                                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /health`                        | Công khai: `{ok}`. Có khoá: thêm backend khả dụng, TTS, chế độ URL tài nguyên.                                                                                                                                                                                    |
+| `POST /projects`                     | `{ name, id?, spec?, brief? }`. `spec` kiểm bằng `parseVideoSpec` (sai: 422 `invalid_spec` + `details.issues[{path,message}]`), `brief` kiểm bằng `ProjectBriefSchema`. Không có `spec` thì bắt đầu từ ví dụ.                                                     |
+| `GET /projects`, `GET /projects/:id` | Danh sách; chi tiết (spec, brief, danh sách tài nguyên đã tải lên).                                                                                                                                                                                               |
+| `PUT /projects/:id`                  | `{ name?, spec?, brief? }`, cùng cách kiểm tra; trả `warnings` nếu spec tham chiếu `asset:<id>` chưa tải lên.                                                                                                                                                     |
+| `POST /projects/:id/assets`          | Tải ảnh/âm thanh lên R2 (stream). Hoặc `multipart/form-data` (trường `file`, `kind?`), hoặc thân thô với `Content-Type` và `?name=&kind=`. Chỉ `image/*`, `audio/*`; tối đa 25 MB (`MAX_UPLOAD_BYTES`); cần `Content-Length`. Trả `asset.specUrl` = `asset:<id>`. |
+| `GET /assets/:id[/tên]`              | Phát tài nguyên (Range, ETag, HEAD). Cần Bearer **hoặc** chữ ký `?exp=&sig=`.                                                                                                                                                                                     |
+| `POST /projects/:id/renders`         | `{ voiceover?, voiceProvider?, voice?, voiceSpeed?, quality?, backend? }` → **202** `{ renderId }`. `quality`: `preview720` (mặc định) \| `full`.                                                                                                                 |
+| `GET /renders/:id`                   | `state` (`queued\|voiceover\|rendering\|done\|failed\|cancelled`), `progress` 0..1, `stage`, `outputs` (URL tải đã ký 1 giờ), `info`, `lambda`, `error`.                                                                                                          |
+| `GET /renders/:id/files/video.mp4`   | Phát MP4 (Range 206/416). Cũng có `subtitles.srt`. Bearer hoặc chữ ký.                                                                                                                                                                                            |
+| `POST /renders/:id/cancel`           | Huỷ (202). Đang chờ: huỷ ngay; đang chạy: máy trạng thái gọi `cancelRenderOnLambda` / DELETE ở lượt sau.                                                                                                                                                          |
+| `GET /projects/:id/renders`          | Các lượt render của project.                                                                                                                                                                                                                                      |
+
+- **Xác thực**: so sánh khoá **hằng thời gian** (băm SHA-256 cả hai vế rồi XOR toàn bộ 32 byte); `API_KEY` có thể là nhiều khoá cách nhau dấu phẩy để xoay khoá; khoá ngắn hơn 16 ký tự hoặc thiếu = máy chủ từ chối mọi yêu cầu (fail closed). Khoá không bao giờ xuất hiện trong thông báo lỗi.
+- **CORS**: chỉ các origin trong `CORS_ALLOWED_ORIGINS` (phân tách dấu phẩy) được phản hồi lại nguyên văn kèm `Vary: Origin`; `*` trong danh sách bị bỏ qua; **không bao giờ** gửi `Access-Control-Allow-Credentials` (xác thực bằng header Bearer, không dùng cookie). Ngoại lệ có chủ đích: phản hồi của **liên kết đã ký** (`/assets/...`, `/renders/.../files/...`) có `Access-Control-Allow-Origin: *` vì ai giữ liên kết thì được đọc (để trình duyệt render và thẻ `<video>` ở origin khác tải được).
+- **Giới hạn thân yêu cầu**: JSON tối đa 1 MiB (`MAX_JSON_BYTES`), kiểm cả `Content-Length` lẫn đếm luồng khi không có; upload tối đa 25 MB; quá giới hạn trả 413 trước khi đọc; số render đang chạy tối đa `MAX_ACTIVE_RENDERS` (429) để chặn hoá đơn bất ngờ.
+- **Nội dung do người dùng tải lên** luôn được phát với `X-Content-Type-Options: nosniff` và `Content-Security-Policy: sandbox` (một file SVG mở trực tiếp không chạy được script trong origin của API).
+
+### URL tài nguyên mà backend render phải tải được (thiết kế ký URL)
+
+Spec lưu trong D1 tham chiếu ảnh bằng **`asset:<id>`** (ổn định, không hết hạn). Chỉ **lúc render bắt đầu**, Worker thay mỗi `asset:<id>` bằng một URL tuyệt đối:
+
+- Chế độ mặc định `ASSET_URL_MODE=signed`: `https://<api>/assets/<id>/<tên>?exp=<unix>&sig=<HMAC>`; `sig = base64url(HMAC-SHA256(ASSET_SIGNING_SECRET, "asset\n<id>\n<exp>"))`, hạn **6 giờ** (dài hơn mọi lượt render), kiểm tra hằng thời gian; chữ ký gắn với **loại (asset/render-file) + id + hạn**, nên không dùng lại được cho file khác hay kéo dài hạn. Không cần mở quyền công khai cho bucket R2; đổi `ASSET_SIGNING_SECRET` là thu hồi mọi liên kết đang lưu hành. Chi phí: mỗi lần Lambda tải ảnh đi qua Worker (một request Worker mỗi tài nguyên, không tính phí egress R2).
+- Chế độ `ASSET_URL_MODE=r2-public` (+ `R2_PUBLIC_BASE_URL`): URL thẳng của R2 qua tên miền tuỳ chỉnh/`r2.dev` của bucket. Nhanh và rẻ hơn khi nhiều ảnh, nhưng **ai đoán được/biết đường dẫn thì đọc được**, nên chỉ dùng cho nội dung vốn công khai. Khoá R2 chứa id ngẫu nhiên 64 bit (`ast_...`), không đoán được từ tên.
+- Clip giọng đọc do TTS tạo cũng được đăng ký thành tài nguyên (`source = generated`) và đi cùng cơ chế này; URL tương đối kiểu `sample/logo.svg` (tài nguyên của Studio) và URL `https://` bên ngoài được giữ nguyên.
+- Liên kết tải kết quả trong `GET /renders/:id` ký cùng cách (hạn 1 giờ), mỗi liên kết chỉ mở đúng một file.
+
+### Hàng đợi, thăm dò tiến độ và thử lại (thiết kế)
+
+Mỗi lượt render có **đúng một tin nhắn sống** trong Queue (`{ renderId, tick, attempt }`); mỗi tin làm **một bước idempotent** rồi tự gửi tin kế tiếp:
+
+```
+queued ──▶ voiceover (gọi TTS, lưu clip + SRT) ──(delay 0)──▶ rendering (backend.start, lưu handle)
+        ──(delaySeconds = POLL_SECONDS)──▶ poll ──▶ ... ──▶ poll ──▶ finalize + kiểm tra MP4 trong R2 ──▶ done
+```
+
+- **Thăm dò bằng tin nhắn trễ** (`delaySeconds`), không có vòng lặp bận, không giữ Worker chờ.
+- **`tick`**: cột `renders.tick` định danh tin sống; bước đầu tiên của mỗi tin là `UPDATE ... SET tick = tick + 1 WHERE tick = ?` (so sánh-và-đổi). Tin trùng/cũ nhận `changes = 0` nên bị bỏ qua, nhờ vậy giao trùng lặp không khởi động Lambda hai lần.
+- **Thử lại tự quản** (không dựa vào `max_retries` của Queues): `RetryableError` (mạng, 5xx, throttling) → cùng bước, trễ `5·2^n` giây (tối đa 5 phút); `PermanentError` (spec sai, AccessDenied, render lỗi) → `failed` ngay; quá `5` lần → `failed` kèm "(đã thử 5 lần)". `max_retries` của Queues chỉ còn che lỗi hạ tầng (D1 sập trước khi nhận bước).
+- **Hạn chót** `RENDER_TIMEOUT_MINUTES` (45): quá hạn → `failed` (`timeout`) và gọi huỷ backend.
+- **Reaper** (cron `*/5 * * * *`): render chưa xong mà 10 phút không cập nhật (tin bị mất do isolate chết giữa chừng) được cấp `tick` mới và gửi lại tin. Chạy được trên máy: `curl "http://127.0.0.1:8787/cdn-cgi/local/scheduled"`. Đã kiểm thử bằng đơn vị, **chưa chạy cron thật**.
+- Khoảng hở đã biết: nếu isolate chết đúng giữa lúc `renderMediaOnLambda` đã chạy nhưng chưa ghi `handle`, lượt thử lại sẽ khởi động một render Lambda thứ hai (cùng khoá R2 nên ghi đè, tốn thêm tiền một lần). Huỷ ngay lúc `backend.start` đang chạy cũng có thể để lại một render mồ côi.
+
+### Chạy thử toàn bộ trên máy này (không cần tài khoản đám mây)
+
+Cần: `npm install`, `npm run build`, `npm run setup:piper`, ffmpeg/ffprobe trong PATH, Internet (tile bản đồ).
+
+```powershell
+npm run e2e:local -w @geovideo/api              # ~2 phút: wrangler dev (D1/R2/Queues giả lập) + TTS local (Piper) + render-worker serve
+npm run e2e:lambda-emulated -w @geovideo/api    # ~15 giây: Worker thật gọi renderMediaOnLambda tới một Lambda giả
+```
+
+`e2e:local` tự khởi động 3 tiến trình (Worker ở `127.0.0.1:8787`, render ở `:8791`, TTS ở `:8792`), tạo `apps/api/.dev.vars` với bí mật ngẫu nhiên (xoá khi xong; nếu bạn đã có `.dev.vars` thì dùng file đó), rồi: kiểm tra 401 khi thiếu/sai khoá, tạo project từ spec ví dụ, tải ảnh lên, `PUT` spec tham chiếu `asset:<id>`, render (giọng Piper, `preview720`, backend `local`), thăm dò tới khi xong, tải MP4 + SRT qua API, `ffprobe` (720p, có audio, thời lượng ≈ 56 s), thử Range (206 / 416 / HEAD), liên kết giả chữ ký (403), huỷ một render đang chạy. Log ở `apps/api/out/e2e/`.
+
+Chạy tay từng phần (để dùng với một giao diện web):
+
+```powershell
+$env:RENDER_SERVICE_SECRET = "<>=16 ký tự, bằng LOCAL_RENDER_SECRET>"; npm run serve -w @geovideo/render-worker   # 127.0.0.1:8791
+$env:TTS_SECRET = "<>=16 ký tự, bằng TTS_SECRET của Worker>";        npm run serve -w @geovideo/tts-lambda      # 127.0.0.1:8792
+cd apps/api; copy .dev.vars.example .dev.vars   # sửa giá trị; chạy: npx wrangler d1 migrations apply geovideo --local
+npx wrangler dev --var TTS_STORE:inline --var TTS_URL:http://127.0.0.1:8792/ --var LOCAL_RENDER_URL:http://127.0.0.1:8791 --var RENDER_BACKEND:local --var PUBLIC_BASE_URL:http://127.0.0.1:8787
+```
+
+Dịch vụ render local (`render-worker serve`) chỉ bind `127.0.0.1` (từ chối host khác), đòi header `x-geovideo-secret`, kiểm tra header `Host` loopback (chống DNS rebinding), mỗi lần một render (FIFO), có `POST /render`, `GET /render/:id`, `GET /render/:id/file`, `DELETE /render/:id`.
+
+### Bảng biến môi trường của Worker
+
+| Tên                                                                                                  | Loại                | Ý nghĩa                                                                                                                 |
+| ---------------------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `API_KEY`                                                                                            | secret              | Khoá Bearer (>= 16 ký tự; nhiều khoá cách dấu phẩy để xoay).                                                            |
+| `ASSET_SIGNING_SECRET`                                                                               | secret              | Khoá HMAC của liên kết đã ký (>= 16 ký tự, khác `API_KEY`).                                                             |
+| `TTS_SECRET`                                                                                         | secret              | Bí mật dùng chung với TTS Lambda (header `x-api-key`).                                                                  |
+| `LOCAL_RENDER_SECRET`                                                                                | secret              | Chỉ khi dùng backend `local`.                                                                                           |
+| `REMOTION_AWS_ACCESS_KEY_ID`, `REMOTION_AWS_SECRET_ACCESS_KEY`                                       | secret              | Khoá IAM user của Remotion (gọi Lambda).                                                                                |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`                                                           | secret              | R2 API token (Object Read & Write) để Lambda ghi MP4 vào R2.                                                            |
+| `REMOTION_LICENSE_KEY`                                                                               | secret, tuỳ chọn    | Remotion license key.                                                                                                   |
+| `PUBLIC_BASE_URL`                                                                                    | var                 | Địa chỉ công khai của Worker (không dấu `/` cuối), dùng để tạo URL ký.                                                  |
+| `CORS_ALLOWED_ORIGINS`                                                                               | var                 | Danh sách origin của web app.                                                                                           |
+| `RENDER_BACKEND`                                                                                     | var                 | `lambda` (mặc định) hoặc `local`.                                                                                       |
+| `REMOTION_REGION`, `REMOTION_FUNCTION_NAME`, `REMOTION_SERVE_URL`, `REMOTION_COMPOSITION`            | var                 | Từ lệnh `remotion lambda functions deploy` / `sites create`; composition mặc định `RealEstateVideo`.                    |
+| `R2_ENDPOINT`, `R2_BUCKET_NAME`                                                                      | var                 | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` và tên bucket (khớp binding `BUCKET`).                                  |
+| `TTS_URL`, `TTS_STORE`                                                                               | var                 | URL Function URL của TTS Lambda; `s3` (Lambda tự đẩy clip lên R2, mặc định) hoặc `inline` (clip trả về trong phản hồi). |
+| `POLL_SECONDS`, `MAX_ACTIVE_RENDERS`, `RENDER_TIMEOUT_MINUTES`, `MAX_UPLOAD_BYTES`, `MAX_JSON_BYTES` | var, tuỳ chọn       | Mặc định 5 / 5 / 45 / 26214400 / 1048576.                                                                               |
+| `ASSET_URL_MODE`, `R2_PUBLIC_BASE_URL`                                                               | var, tuỳ chọn       | Xem mục ký URL.                                                                                                         |
+| `AWS_ENDPOINT_URL_LAMBDA`                                                                            | var, **chỉ để thử** | Trỏ SDK tới Lambda giả (không đặt khi chạy thật).                                                                       |
+
+Bí mật chỉ đi qua `wrangler secret put` (production) hoặc `apps/api/.dev.vars` (cục bộ, đã `.gitignore`; mẫu giả ở `.dev.vars.example`). **Không** ghi bí mật vào `wrangler.toml`.
+
+### TTS Lambda (apps/tts-lambda)
+
+Handler Node 22 (`index.handler`) nhận `POST` từ Function URL (header `x-api-key`) hoặc `Invoke` trực tiếp (bảo vệ bằng IAM): kiểm tra spec, chạy `addVoiceover` (Piper hoặc FPT.AI + ffmpeg), tạo SRT (kèm dòng ghi công CC BY của Piper), rồi đẩy clip `.m4a` lên R2 qua S3 API (`aws4fetch`, SigV4, path-style) hoặc trả inline. Lỗi trả `{ error: { code, message, retryable } }` để Worker biết thử lại hay không (FPT.AI hết hạn mức/mạng/hết giờ = `retryable`).
+
+Đóng gói (`scripts/package.mjs`): bundle handler bằng esbuild (≈ 0,8 MB), ghép `bin/piper/`, `voices/`, `bin/ffmpeg`, `bin/ffprobe`, in sha256, tạo `out/lambda/tts-lambda.zip` (file thực thi mode 0755) và `ENV.txt`. **Repo không tải bản Linux của Piper, ffmpeg hay giọng đọc**: bạn tải về rồi trỏ script vào.
+
+| Cần tải                                                   | Nguồn                                                                                                                                                       | Kiểm tra                                                                                                                            |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Piper Linux x86_64 (`piper_linux_x86_64.tar.gz`, 25,2 MB) | GitHub `rhasspy/piper`, release `2023.11.14-2`, tệp `piper_linux_x86_64.tar.gz`; giải nén ra thư mục `piper/`                                               | sha256 **chưa biết**: script in ra, bạn ghi lại và thêm vào `PINNED` trong `scripts/package.mjs`.                                   |
+| Giọng `vi_VN-vais1000-medium.onnx` (+ `.onnx.json`)       | Hugging Face `rhasspy/piper-voices`, `vi/vi_VN/vais1000/medium/`; tạo tệp `.compat.onnx.json` như `npm run setup:piper` (xem `tools/piper/setup-piper.mjs`) | `.onnx` sha256 `0567643f67b8329a46b3f0b549befc58e1e7e21ef558677768068d23a41d8471` (đã ghim trong script, sai thì từ chối đóng gói). |
+| ffmpeg + ffprobe Linux x86_64 (bản static)                | ví dụ johnvansickle.com/ffmpeg (bản `release` amd64) hoặc BtbN builds                                                                                       | Bạn tự chọn bản và ghi sha256.                                                                                                      |
+
+```powershell
+npm run build
+npm run package -w @geovideo/tts-lambda -- --piper-dir C:\dl\piper --voices-dir C:\dl\voices --ffmpeg C:\dl\ffmpeg --ffprobe C:\dl\ffprobe
+# thử mà chưa có nhị phân Linux: npm run package -w @geovideo/tts-lambda -- --handler-only
+```
+
+Zip sẽ khoảng 150-200 MB (giọng ~60 MB + ffmpeg ~80 MB + Piper): **vượt 50 MB nên phải tải lên qua S3** (`aws lambda update-function-code --s3-bucket ... --s3-key ...`), giới hạn 250 MB khi giải nén (nếu vượt, dùng container image). Con số này là ước tính, chưa đo vì chưa có tệp Linux.
+
+### Phần B: các bước bạn phải làm (checklist)
+
+Mọi giá trị dưới đây là **ví dụ**; thay bằng giá trị của bạn. Không dán khoá vào file hay chat.
+
+**B1. Cloudflare** (cần tài khoản, gói Workers **Paid** vì Queues; kiểm tra giá hiện hành ở trang Cloudflare)
+
+1. `cd apps/api` rồi `npx wrangler login` (mở trình duyệt, bạn đăng nhập).
+2. `npx wrangler d1 create geovideo` → chép `database_id` vào `wrangler.toml` (`[[d1_databases]]`).
+3. `npx wrangler r2 bucket create geo-video-maps` (đúng tên trong `wrangler.toml`; nếu đổi tên thì sửa `bucket_name` và `R2_BUCKET_NAME`).
+4. `npx wrangler queues create geovideo-render` và `npx wrangler queues create geovideo-render-dlq`.
+5. Tạo **R2 API token** (Dashboard → R2 → Manage API tokens): quyền **Object Read & Write**, giới hạn ở bucket `geo-video-maps` → ghi lại Access Key ID / Secret. Lấy **Account ID** để điền `R2_ENDPOINT = "https://<ACCOUNT_ID>.r2.cloudflarestorage.com"` trong `wrangler.toml`.
+6. `npx wrangler d1 migrations apply geovideo --remote`.
+7. Bí mật (mỗi lệnh sẽ hỏi giá trị): `npx wrangler secret put API_KEY` (tạo bằng `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`), `ASSET_SIGNING_SECRET`, `TTS_SECRET` (cùng giá trị sẽ đặt ở Lambda), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, và sau bước B2: `REMOTION_AWS_ACCESS_KEY_ID`, `REMOTION_AWS_SECRET_ACCESS_KEY` (+ `REMOTION_LICENSE_KEY` nếu có).
+8. Sửa `[vars]` trong `wrangler.toml`: `CORS_ALLOWED_ORIGINS` (origin của web app), `REMOTION_*`, `TTS_URL`; lần deploy đầu để `PUBLIC_BASE_URL` tạm, sau khi biết địa chỉ `*.workers.dev` (hoặc route tên miền riêng) thì sửa lại cho đúng rồi deploy lại.
+9. `npm run deploy -w @geovideo/api`. Kiểm tra: `curl https://<worker>/health`.
+
+**B2. AWS + Remotion Lambda** (khuyến nghị vùng `ap-southeast-1` Singapore, gần Việt Nam; cần tài khoản AWS; **vùng và quota Lambda mới của tài khoản mới thường chỉ 10 lượt chạy đồng thời**: xin tăng bằng `npx remotion lambda quotas increase`)
+
+Chạy trong `apps/studio` (nơi có `remotion` cùng phiên bản 4.0.548; `@remotion/lambda@4.0.548` đã cài ở `apps/api`, chạy lệnh qua `npx` từ thư mục đó hoặc từ gốc repo):
+
+1. Chính sách IAM theo tài liệu Remotion: `npx remotion lambda policies role` (in JSON policy cho **role** `remotion-lambda-role`) và `npx remotion lambda policies user` (policy cho **user** `remotion-user`). Tạo role, user, gắn policy trong IAM console; tạo access key cho user.
+2. Đặt biến môi trường của terminal đang chạy lệnh (PowerShell): `$env:REMOTION_AWS_ACCESS_KEY_ID = "..."; $env:REMOTION_AWS_SECRET_ACCESS_KEY = "..."`. Kiểm tra: `npx remotion lambda policies validate`.
+3. Triển khai hàm render: `npx remotion lambda functions deploy --region=ap-southeast-1` (có thể thêm `--memory`, `--disk`, `--timeout`; bản đồ WebGL phần mềm nặng, gợi ý thử `--memory=3008 --disk=4096 --timeout=240` nhưng **đây là suy đoán chưa đo**). Ghi lại **tên hàm** → `REMOTION_FUNCTION_NAME`.
+4. Triển khai site (bundle Studio): `npm run build` ở gốc repo, rồi trong `apps/studio`: `npx remotion lambda sites create src/index.ts --site-name=geovideo --region=ap-southeast-1`. Ghi lại **Serve URL** → `REMOTION_SERVE_URL`. Phải tạo lại site mỗi khi đổi mã scene/template.
+5. Đặt hai khoá IAM làm secret của Worker (B1.7).
+
+**B3. TTS Lambda** (AWS, cùng vùng)
+
+1. Tải 3 thứ ở bảng trên, chạy script đóng gói, ghi sha256 Piper/ffmpeg.
+2. Tải zip lên một bucket S3 của bạn. Tạo hàm Lambda: runtime **Node.js 22.x**, kiến trúc **x86_64**, handler `index.handler`, bộ nhớ 2048 MB, timeout 300 s (tối đa 900 s; FPT.AI chậm thì tăng), ephemeral storage 1024 MB; mã lấy từ S3.
+3. Biến môi trường: nội dung `ENV.txt` (đặt `TTS_SECRET` = secret ở B1.7, `R2_*` = token ở B1.5, tuỳ chọn `FPT_AI_API_KEY`).
+4. Bật **Function URL** (auth type `NONE`: bảo vệ bằng header `x-api-key`, hàm tự kiểm tra hằng thời gian; hoặc `AWS_IAM` + ký SigV4 nếu bạn thêm vào adapter). Chép URL → `TTS_URL` trong `wrangler.toml`, deploy lại Worker.
+5. Thử: `curl -s -X POST <TTS_URL> -H "x-api-key: <TTS_SECRET>" -H "content-type: application/json" -d "{}"` phải trả 400 `invalid_request` (không phải 401).
+
+**B4. Thử toàn tuyến**: tạo project, tải ảnh lên, `POST /projects/:id/renders` với `{ "quality": "preview720" }`, thăm dò `GET /renders/:id`. Nếu `lambda` lỗi, xem `lambda.renderId` + `bucket` trong phản hồi và log CloudWatch (`cloudWatchLogs` của Remotion). Đo thời gian/chi phí thật của một video có bản đồ (chưa ai đo).
+
+### Chi phí (ước lượng, chưa kiểm chứng)
+
+- **Remotion Lambda**: ví dụ chi phí trong tài liệu Remotion cho video 1 phút khoảng **$0,017-0,021** tiền Lambda/S3. **Con số này không áp cho video của ta**: scene bản đồ MapLibre/WebGL chạy trên `swangle` (đồ hoạ phần mềm) có thể chậm hơn nhiều, nên cần đo thật (thời gian mỗi khung, số hàm đồng thời, bộ nhớ).
+- **Giấy phép Remotion**: xem mục trên (Automators ≈ $0,01 mỗi render, tối thiểu $100/tháng cho nhóm >= 4 người; tự kiểm tra).
+- **Cloudflare**: Workers Paid (cần cho Queues), D1 và R2 có hạn mức miễn phí; R2 **không tính phí egress**. Kiểm tra bảng giá hiện hành.
+- **TTS Lambda**: vài giây mỗi video (Piper rất nhẹ), phần lớn thời gian là ffmpeg và chờ FPT.AI; FPT.AI tính theo gói của bạn.
+- **Bản đồ ở quy mô lớn** (tương lai): tile OpenFreeMap công cộng không hợp cho tải nặng. Phương án sau này: tự lưu **PMTiles** trên R2 (một file, truy cập theo Range, không egress) và trỏ `mapStyleUrl` tới style dùng PMTiles; chưa làm.
+
+### Đã kiểm chứng / chưa kiểm chứng
+
+**Đã chạy thật trên máy này**: 130 test của API (đơn vị + tích hợp với SQLite/R2 giả lập trong bộ nhớ), 21 test của TTS Lambda (kèm Piper Windows thật), 10 test của dịch vụ render local, 4 của `cloud-contract`; `wrangler deploy --dry-run` (Worker ≈ 3,9 MB, 616 KiB gzip); `wrangler dev` thật (workerd, D1/R2/Queues giả lập của Miniflare) chạy trọn luồng: xem `e2e:local` ở trên.
+
+**Chưa kiểm chứng**: mọi thứ chạm AWS/Cloudflare thật (Remotion Lambda thật, S3 API của R2, Queues/D1 trên máy chủ Cloudflare, Function URL, cron), `swangle` với bản đồ, bản Piper/ffmpeg Linux trong Lambda (chưa tải), `envVariables`/kích thước payload thật, FPT.AI thật qua Lambda, cách web app thực dùng API. `@cloudflare/vitest-pool-workers` (0.23) cần vitest 4 trong khi repo dùng vitest 5, và API Miniflare v5 beta chưa ổn định, nên test API chạy bằng vitest thường + SQLite (`node:sqlite`, cùng động cơ với D1) + R2 giả trong bộ nhớ; phần giả lập D1/R2/Queues thật của Cloudflare được phủ bởi `e2e:local`.

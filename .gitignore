@@ -21,3 +21,9 @@ apps/studio/public/generated/
 
 # MCP server workspace (projects, renders, jobs, voice-over cache)
 workspace/
+
+# Cloudflare Worker (apps/api): local secrets and the wrangler/miniflare state
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/

@@ -9,6 +9,7 @@ export default tseslint.config(
       '**/coverage/**',
       '**/.turbo/**',
       '**/out/**',
+      '**/.wrangler/**',
       '**/public/maplibre-gl-worker.mjs',
     ],
   },

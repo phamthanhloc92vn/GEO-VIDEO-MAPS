@@ -1,6 +1,31 @@
-import { mkdir, readFile, readdir, rename, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { assertSlug, resolveInside, toRelative } from './safe-path.js';
+
+/** Suffix counter for temp files of `writeJson` (unique within this process). */
+let tmpCounter = 0;
+/** Pending write per absolute path, so writes of one file never overlap. */
+const writeChains = new Map<string, Promise<void>>();
+
+async function writeJsonNow(abs: string, data: unknown): Promise<void> {
+  await mkdir(dirname(abs), { recursive: true });
+  const tmp = `${abs}.${process.pid}.${(tmpCounter = (tmpCounter + 1) % 1e9)}.tmp`;
+  await writeFile(tmp, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+  // Windows: a reader (or antivirus) holding the target briefly makes rename fail with EPERM/EBUSY.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await rename(tmp, abs);
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (attempt >= 5 || (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES')) {
+        await rm(tmp, { force: true });
+        throw error;
+      }
+      await new Promise((r) => setTimeout(r, 20 * 2 ** attempt));
+    }
+  }
+}
 
 export const WORKSPACE_ENV = 'GEOVIDEO_WORKSPACE';
 
@@ -71,10 +96,17 @@ export class Workspace {
 
   /** Atomic-ish write: temp file then rename. Creates parent directories. */
   async writeJson(abs: string, data: unknown): Promise<void> {
-    await mkdir(dirname(abs), { recursive: true });
-    const tmp = `${abs}.${process.pid}.tmp`;
-    await writeFile(tmp, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
-    await rename(tmp, abs);
+    // Writes of the same file are serialized (job progress updates arrive back to back); on Windows
+    // two renames racing onto one target fail with EPERM / ENOENT.
+    const key = resolve(abs);
+    const previous = writeChains.get(key) ?? Promise.resolve();
+    const next = previous.catch(() => {}).then(() => writeJsonNow(abs, data));
+    writeChains.set(key, next);
+    try {
+      await next;
+    } finally {
+      if (writeChains.get(key) === next) writeChains.delete(key);
+    }
   }
 
   async exists(abs: string): Promise<boolean> {
