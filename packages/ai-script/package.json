@@ -1,0 +1,38 @@
+{
+  "name": "@geovideo/ai-script",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI script writer: project brief -> VideoSpec (Claude draft + real geocoding and routes)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./brief": {
+      "types": "./dist/brief.d.ts",
+      "default": "./dist/brief.js"
+    }
+  },
+  "files": [
+    "dist",
+    "examples"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "generate": "node dist/cli.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "@geovideo/geo-services": "*",
+    "@geovideo/render-worker": "*",
+    "@geovideo/scene-spec": "*",
+    "@geovideo/voiceover": "*",
+    "zod": "^4.6.7"
+  }
+}

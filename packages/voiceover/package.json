@@ -1,0 +1,36 @@
+{
+  "name": "@geovideo/voiceover",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vietnamese voice-over for GeoVideo Maps: text normalization, TTS providers (Piper), loudness, subtitles",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./subtitles": {
+      "types": "./dist/subtitles.d.ts",
+      "default": "./dist/subtitles.js"
+    },
+    "./normalize": {
+      "types": "./dist/normalize.d.ts",
+      "default": "./dist/normalize.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@geovideo/scene-spec": "*"
+  }
+}

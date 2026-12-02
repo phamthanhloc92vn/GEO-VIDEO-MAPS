@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 560 160" width="560" height="160">
+  <title>Sakura Riverside</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14558f"/><stop offset="1" stop-color="#0b3d6b"/>
+    </linearGradient>
+    <path id="petal" d="M0 0C-24-14-26-52-12-66 -6-60 0-54 0-48 0-54 6-60 12-66 26-52 24-14 0 0z"/>
+  </defs>
+  <circle cx="80" cy="80" r="70" fill="url(#g)"/>
+  <circle cx="80" cy="80" r="64" fill="none" stroke="#f2a93b" stroke-width="2.5"/>
+  <g transform="translate(80 80) scale(0.74)">
+    <use xlink:href="#petal" fill="#ffffff" transform="rotate(0)"/>
+    <use xlink:href="#petal" fill="#ffffff" transform="rotate(72)"/>
+    <use xlink:href="#petal" fill="#ffffff" transform="rotate(144)"/>
+    <use xlink:href="#petal" fill="#ffffff" transform="rotate(216)"/>
+    <use xlink:href="#petal" fill="#ffffff" transform="rotate(288)"/>
+    <circle r="9" fill="#f2a93b"/>
+  </g>
+  <text x="176" y="84" font-family="'Be Vietnam Pro','Segoe UI',Arial,sans-serif" font-size="62" font-weight="800" fill="#0b3d6b">Sakura</text>
+  <text x="178" y="128" font-family="'Be Vietnam Pro','Segoe UI',Arial,sans-serif" font-size="29" font-weight="700" letter-spacing="9" fill="#d98a14">RIVERSIDE</text>
+  <path d="M396 40c12-10 24-10 36 0s24 10 36 0 24-10 36 0" fill="none" stroke="#f2a93b" stroke-width="5" stroke-linecap="round"/>
+</svg>

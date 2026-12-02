@@ -1,0 +1,165 @@
+{
+  "title": "Sakura Riverside - Căn hộ ven sông Thủ Đức",
+  "scenes": [
+    {
+      "kind": "globe_zoom_in",
+      "durationSec": 5,
+      "transition": "none",
+      "narration": "Chào mừng bạn đến với Sakura Riverside, nơi khởi đầu cuộc sống mới.",
+      "headline": null,
+      "title": null,
+      "label": "Thủ Đức, TP. Hồ Chí Minh",
+      "items": null,
+      "iconHints": null,
+      "photoIndexes": null,
+      "captions": null,
+      "floorplanIndex": null,
+      "radiusKm": null,
+      "destinations": null
+    },
+    {
+      "kind": "location_highlight",
+      "durationSec": 7,
+      "transition": "fade",
+      "narration": "Dự án nằm ngay mặt tiền Xa lộ Hà Nội, cửa ngõ phía Đông của thành phố.",
+      "headline": null,
+      "title": null,
+      "label": "Sakura Riverside",
+      "items": null,
+      "iconHints": null,
+      "photoIndexes": null,
+      "captions": null,
+      "floorplanIndex": null,
+      "radiusKm": [1, 3, 5],
+      "destinations": null
+    },
+    {
+      "kind": "connectivity",
+      "durationSec": 10,
+      "transition": "slide",
+      "narration": "Chỉ vài phút di chuyển đến ga Metro, bệnh viện, trung tâm thương mại và sân bay.",
+      "headline": null,
+      "title": null,
+      "label": null,
+      "items": null,
+      "iconHints": null,
+      "photoIndexes": null,
+      "captions": null,
+      "floorplanIndex": null,
+      "radiusKm": null,
+      "destinations": [
+        {
+          "name": "Ga Metro Bình Thái",
+          "searchQuery": "Ga Bình Thái, Thủ Đức, Thành phố Hồ Chí Minh",
+          "category": "metro",
+          "mode": "walk"
+        },
+        {
+          "name": "Vincom Mega Mall Thảo Điền",
+          "searchQuery": "Vincom Mega Mall Thảo Điền, Thành phố Hồ Chí Minh",
+          "category": "mall",
+          "mode": "drive"
+        },
+        {
+          "name": "Bệnh viện Thủ Đức",
+          "searchQuery": "Bệnh viện Thủ Đức, Thành phố Hồ Chí Minh",
+          "category": "hospital",
+          "mode": "drive"
+        },
+        {
+          "name": "Sân bay Tân Sơn Nhất",
+          "searchQuery": "Sân bay quốc tế Tân Sơn Nhất, Thành phố Hồ Chí Minh",
+          "category": "airport",
+          "mode": "drive"
+        }
+      ]
+    },
+    {
+      "kind": "amenities_grid",
+      "durationSec": 6,
+      "transition": "fade",
+      "narration": "Hệ thống tiện ích đầy đủ cho cả gia đình.",
+      "headline": null,
+      "title": "Tiện ích nội khu",
+      "label": null,
+      "items": [
+        "Hồ bơi tầng thượng",
+        "Phòng gym",
+        "Công viên ven sông",
+        "Trường mầm non",
+        "Siêu thị tiện lợi",
+        "An ninh 24/7"
+      ],
+      "iconHints": ["pool", "dumbbell", "tree", "school", "shop", "shield"],
+      "photoIndexes": null,
+      "captions": null,
+      "floorplanIndex": null,
+      "radiusKm": null,
+      "destinations": null
+    },
+    {
+      "kind": "photo_kenburns",
+      "durationSec": 7,
+      "transition": "zoom",
+      "narration": "Không gian sống thoáng đãng, nhìn ra dòng sông.",
+      "headline": null,
+      "title": null,
+      "label": null,
+      "items": null,
+      "iconHints": null,
+      "photoIndexes": [0, 1],
+      "captions": ["Phòng khách rộng rãi, đón sáng tự nhiên", "Hồ bơi tầng thượng nhìn ra sông"],
+      "floorplanIndex": null,
+      "radiusKm": null,
+      "destinations": null
+    },
+    {
+      "kind": "floorplan_reveal",
+      "durationSec": 5,
+      "transition": "fade",
+      "narration": "Căn hộ hai phòng ngủ được bố trí hợp lý.",
+      "headline": null,
+      "title": "Căn hộ 2 phòng ngủ",
+      "label": null,
+      "items": null,
+      "iconHints": null,
+      "photoIndexes": null,
+      "captions": null,
+      "floorplanIndex": 0,
+      "radiusKm": null,
+      "destinations": null
+    },
+    {
+      "kind": "progress_timeline",
+      "durationSec": 6,
+      "transition": "slide",
+      "narration": "",
+      "headline": null,
+      "title": null,
+      "label": null,
+      "items": null,
+      "iconHints": null,
+      "photoIndexes": null,
+      "captions": null,
+      "floorplanIndex": null,
+      "radiusKm": null,
+      "destinations": null
+    },
+    {
+      "kind": "price_cta",
+      "durationSec": 6,
+      "transition": "fade",
+      "narration": "Liên hệ hotline để nhận ưu đãi và tham quan căn hộ mẫu.",
+      "headline": "Sở hữu căn hộ Sakura Riverside ngay hôm nay",
+      "title": null,
+      "label": null,
+      "items": null,
+      "iconHints": null,
+      "photoIndexes": null,
+      "captions": null,
+      "floorplanIndex": null,
+      "radiusKm": null,
+      "destinations": null
+    }
+  ]
+}

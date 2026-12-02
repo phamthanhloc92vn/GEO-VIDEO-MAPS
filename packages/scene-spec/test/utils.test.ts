@@ -104,6 +104,36 @@ describe('videoSpecJsonSchema', () => {
     );
   });
 
+  it('describes the optional destination route', () => {
+    expect(json).toContain('"route"');
+  });
+
+  it('describes the voice-over fields (narrationAudio, audio.voice, subtitles, pronunciations, credits)', () => {
+    for (const key of [
+      'narrationAudio',
+      'offsetSec',
+      'voice',
+      'lengthScale',
+      'speed',
+      'subtitles',
+      'pronunciations',
+      'credits',
+    ]) {
+      expect(json).toContain(`"${key}"`);
+    }
+    expect(json).toContain('"piper"');
+    expect(json).toContain('"fptai"');
+  });
+
+  it('keeps every voice-over field optional (older specs stay valid)', () => {
+    const props = (videoSpecJsonSchema as any).properties.audio.properties;
+    const required: string[] = (videoSpecJsonSchema as any).properties.audio.required ?? [];
+    for (const key of ['voice', 'subtitles', 'pronunciations', 'credits', 'voiceoverAssetId']) {
+      expect(props[key]).toBeDefined();
+      expect(required).not.toContain(key);
+    }
+  });
+
   it.each([
     'globe_zoom_in',
     'location_highlight',

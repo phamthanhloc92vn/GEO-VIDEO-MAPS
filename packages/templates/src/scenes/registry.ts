@@ -1,14 +1,12 @@
 import type { SceneType } from '@geovideo/scene-spec';
+import { AmenitiesGridScene } from './AmenitiesGridScene.js';
+import { ConnectivityScene } from './ConnectivityScene.js';
+import { FloorplanRevealScene } from './FloorplanRevealScene.js';
 import { GlobeZoomInScene } from './GlobeZoomInScene.js';
-import {
-  AmenitiesGridScene,
-  ConnectivityScene,
-  FloorplanRevealScene,
-  LocationHighlightScene,
-  PhotoKenBurnsScene,
-  PriceCtaScene,
-  ProgressTimelineScene,
-} from './PlaceholderScenes.js';
+import { LocationHighlightScene } from './LocationHighlightScene.js';
+import { PhotoKenBurnsScene } from './PhotoKenBurnsScene.js';
+import { PriceCtaScene } from './PriceCtaScene.js';
+import { ProgressTimelineScene } from './ProgressTimelineScene.js';
 import type { SceneComponent } from './types.js';
 
 /** One component per scene type; the mapped type makes missing/extra entries a compile error. */

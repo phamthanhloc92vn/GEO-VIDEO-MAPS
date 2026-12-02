@@ -5,4 +5,8 @@ export * from './errors.js';
 export * from './probe.js';
 export * from './progress.js';
 export * from './render.js';
+export * from './routes.js';
 export * from './spec-source.js';
+export * from './still.js';
+export * from './voiceover.js';
+export * from './service.js';

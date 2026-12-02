@@ -24,9 +24,11 @@
   "dependencies": {
     "@geovideo/geo": "*",
     "@geovideo/scene-spec": "*",
+    "@geovideo/voiceover": "*",
     "@remotion/google-fonts": "4.0.548",
     "@remotion/transitions": "4.0.548",
-    "maplibre-gl": "^6.20.0"
+    "maplibre-gl": "^6.20.0",
+    "qrcode-generator": "^2.0.4"
   },
   "peerDependencies": {
     "react": ">=19",

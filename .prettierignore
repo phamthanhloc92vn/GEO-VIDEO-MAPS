@@ -5,3 +5,4 @@ coverage
 package-lock.json
 out
 apps/studio/public/maplibre-gl-worker.mjs
+.wrangler

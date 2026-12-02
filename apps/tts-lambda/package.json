@@ -1,0 +1,26 @@
+{
+  "name": "@geovideo/tts-lambda",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "serve": "node dist/local-server.js",
+    "package": "node scripts/package.mjs"
+  },
+  "dependencies": {
+    "@geovideo/scene-spec": "*",
+    "@geovideo/voiceover": "*",
+    "aws4fetch": "^1.0.20",
+    "@geovideo/cloud-contract": "*"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.3"
+  },
+  "description": "Node 22 Lambda: voice-over (Piper / FPT.AI) -> clips in R2 + SRT; also a local HTTP server",
+  "main": "./dist/index.js"
+}

@@ -4,7 +4,12 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { exampleSpec, parseVideoSpec } from '@geovideo/scene-spec';
 import { SpecLoadError } from '../src/errors.js';
-import { loadSpecSource, makeGlobeOnlySpec } from '../src/spec-source.js';
+import {
+  loadSpecSource,
+  makeConnectivityOnlySpec,
+  makeGlobeOnlySpec,
+  makeLocationOnlySpec,
+} from '../src/spec-source.js';
 
 let dir: string;
 beforeAll(async () => {
@@ -44,6 +49,28 @@ describe('makeGlobeOnlySpec', () => {
     expect(spec.scenes).toHaveLength(1);
     expect(spec.scenes[0]?.type).toBe('globe_zoom_in');
     expect(spec.scenes[0]?.durationSec).toBe(8);
+    expect(parseVideoSpec(spec).success).toBe(true);
+  });
+});
+
+describe('makeLocationOnlySpec', () => {
+  it('keeps the 9s location scene alone, without a transition, and stays valid', () => {
+    const spec = makeLocationOnlySpec();
+    expect(spec.scenes).toHaveLength(1);
+    expect(spec.scenes[0]?.type).toBe('location_highlight');
+    expect(spec.scenes[0]?.durationSec).toBe(9);
+    expect(spec.scenes[0]?.transition).toBeUndefined();
+    expect(parseVideoSpec(spec).success).toBe(true);
+  });
+});
+
+describe('makeConnectivityOnlySpec', () => {
+  it('keeps the 12s connectivity scene alone, without a transition, and stays valid', () => {
+    const spec = makeConnectivityOnlySpec();
+    expect(spec.scenes).toHaveLength(1);
+    expect(spec.scenes[0]?.type).toBe('connectivity');
+    expect(spec.scenes[0]?.durationSec).toBe(12);
+    expect(spec.scenes[0]?.transition).toBeUndefined();
     expect(parseVideoSpec(spec).success).toBe(true);
   });
 });

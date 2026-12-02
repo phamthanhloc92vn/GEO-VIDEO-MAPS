@@ -18,11 +18,17 @@
     "lint": "eslint .",
     "test": "vitest run",
     "render": "node dist/cli.js",
-    "e2e": "node scripts/e2e.mjs"
+    "resolve-routes": "node dist/resolve-routes-cli.js",
+    "e2e": "node scripts/e2e.mjs",
+    "serve": "node dist/serve-cli.js"
   },
   "dependencies": {
+    "@geovideo/geo": "*",
+    "@geovideo/geo-services": "*",
     "@geovideo/scene-spec": "*",
+    "@geovideo/voiceover": "*",
     "@remotion/bundler": "4.0.548",
-    "@remotion/renderer": "4.0.548"
+    "@remotion/renderer": "4.0.548",
+    "@geovideo/cloud-contract": "*"
   }
 }

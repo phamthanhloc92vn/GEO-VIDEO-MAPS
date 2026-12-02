@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { copyFile, mkdir, stat } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -77,4 +78,34 @@ export function getBundle(options: GetBundleOptions = {}): Promise<string> {
     if (cached?.promise === promise) cached = null;
   });
   return promise;
+}
+
+/** A local file that must be reachable as `staticFile(publicPath)` while rendering. */
+export interface PublicFile {
+  /** Absolute path of the source file. */
+  file: string;
+  /** Path relative to `public/`, forward slashes, e.g. "ws/ab12cd/anh.jpg". */
+  publicPath: string;
+}
+
+/**
+ * Copies files into `<serveUrl>/public/<publicPath>` of an already-built bundle (the bundle cache
+ * keeps one bundle per process and Remotion only copies `public/` at bundle time). Files whose
+ * target exists with the same size are kept. Returns how many were copied.
+ */
+export async function copyPublicFilesIntoBundle(
+  serveUrl: string,
+  files: readonly PublicFile[],
+): Promise<number> {
+  if (/^https?:/i.test(serveUrl) || files.length === 0) return 0;
+  let copied = 0;
+  for (const { file, publicPath } of files) {
+    const target = join(serveUrl, 'public', ...publicPath.split('/'));
+    const [src, existing] = await Promise.all([stat(file), stat(target).catch(() => null)]);
+    if (existing && existing.size === src.size) continue;
+    await mkdir(dirname(target), { recursive: true });
+    await copyFile(file, target);
+    copied++;
+  }
+  return copied;
 }
