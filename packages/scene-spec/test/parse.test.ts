@@ -101,6 +101,34 @@ describe('parseVideoSpec: structure', () => {
     expect(errorsFor(spec).some((e) => e.path === `scenes.${idx}.destinations`)).toBe(true);
   });
 
+  it('accepts an optional destination route and rejects routes with fewer than 2 points', () => {
+    const spec = cloneExample();
+    const idx = spec.scenes.findIndex((s: any) => s.type === 'connectivity');
+    const dest = spec.scenes[idx].destinations[0];
+    expect(parseVideoSpec(spec).success).toBe(true);
+    dest.route = [
+      [106.7655, 10.8467],
+      [106.77, 10.848],
+      [106.7745, 10.8475],
+    ];
+    expect(parseVideoSpec(spec).success).toBe(true);
+    dest.route = [[106.7655, 10.8467]];
+    expect(errorsFor(spec).some((e) => e.path === `scenes.${idx}.destinations.0.route`)).toBe(true);
+    dest.route = [
+      [106.7655, 10.8467],
+      [200, 10.8],
+    ];
+    expect(
+      errorsFor(spec).some((e) => e.path.startsWith(`scenes.${idx}.destinations.0.route`)),
+    ).toBe(true);
+    dest.route = [
+      [1, 2],
+      [3, 4],
+    ];
+    dest.extra = 1;
+    expect(errorsFor(spec).length).toBeGreaterThan(0);
+  });
+
   it('returns a root-level error for non-object input', () => {
     const res = parseVideoSpec('nope');
     expect(res.success).toBe(false);
@@ -238,5 +266,76 @@ describe('parseVideoSpec: defaults', () => {
     const spec = cloneExample();
     spec.meta.fps = 31;
     expect(errorsFor(spec).some((e) => e.path === 'meta.fps')).toBe(true);
+  });
+});
+
+describe('parseVideoSpec: voice-over fields (additive)', () => {
+  it('accepts audio.voice, subtitles, pronunciations, credits', () => {
+    const spec = cloneExample();
+    spec.audio.voice = { provider: 'piper', voice: 'vi_VN-vais1000-medium', lengthScale: 1.1 };
+    spec.audio.subtitles = false;
+    spec.audio.pronunciations = { Sakura: 'Sa cu ra' };
+    spec.audio.credits = ['Giọng đọc: Piper TTS'];
+    const res = parseVideoSpec(spec);
+    expect(res.success).toBe(true);
+  });
+
+  it('accepts the fptai provider with a speed in -3..3 and rejects unknown providers', () => {
+    const ok = cloneExample();
+    ok.audio.voice = { provider: 'fptai', voice: 'banmai', speed: -2 };
+    expect(parseVideoSpec(ok).success).toBe(true);
+    const bad = cloneExample();
+    bad.audio.voice = { provider: 'azure', voice: 'x' };
+    expect(errorsFor(bad).some((e) => e.path === 'audio.voice.provider')).toBe(true);
+  });
+
+  it('range-checks lengthScale and speed', () => {
+    const a = cloneExample();
+    a.audio.voice = { provider: 'piper', voice: 'v', lengthScale: 2.5 };
+    expect(errorsFor(a).some((e) => e.path === 'audio.voice.lengthScale')).toBe(true);
+    const b = cloneExample();
+    b.audio.voice = { provider: 'fptai', voice: 'v', speed: 4 };
+    expect(errorsFor(b).some((e) => e.path === 'audio.voice.speed')).toBe(true);
+    const c = cloneExample();
+    c.audio.voice = { provider: 'fptai', voice: 'v', speed: 1.5 };
+    expect(errorsFor(c).some((e) => e.path === 'audio.voice.speed')).toBe(true);
+  });
+
+  it('accepts scene.narrationAudio that references an asset and fits the scene', () => {
+    const spec = cloneExample();
+    spec.assets.push({ id: 'vo-intro-globe', kind: 'audio', url: 'generated/vo.m4a' });
+    spec.scenes[0].narrationAudio = { assetId: 'vo-intro-globe', offsetSec: 0.3, durationSec: 4 };
+    expect(parseVideoSpec(spec).success).toBe(true);
+  });
+
+  it('rejects narrationAudio with a missing asset, bad numbers, or overrunning the scene', () => {
+    const missing = cloneExample();
+    missing.scenes[0].narrationAudio = { assetId: 'ghost', offsetSec: 0, durationSec: 1 };
+    expect(errorsFor(missing).some((e) => e.path === 'scenes.0.narrationAudio.assetId')).toBe(true);
+
+    const bad = cloneExample();
+    bad.assets.push({ id: 'vo', kind: 'audio', url: 'generated/vo.m4a' });
+    bad.scenes[0].narrationAudio = { assetId: 'vo', offsetSec: -1, durationSec: 0 };
+    const paths = errorsFor(bad).map((e) => e.path);
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        'scenes.0.narrationAudio.offsetSec',
+        'scenes.0.narrationAudio.durationSec',
+      ]),
+    );
+
+    const over = cloneExample();
+    over.assets.push({ id: 'vo', kind: 'audio', url: 'generated/vo.m4a' });
+    over.scenes[0].narrationAudio = { assetId: 'vo', offsetSec: 3, durationSec: 4 };
+    expect(errorsFor(over).some((e) => e.path === 'scenes.0.narrationAudio.durationSec')).toBe(
+      true,
+    );
+  });
+
+  it('still supports the single global voiceoverAssetId track', () => {
+    const spec = cloneExample();
+    spec.assets.push({ id: 'vo-all', kind: 'audio', url: 'sample/vo.m4a' });
+    spec.audio.voiceoverAssetId = 'vo-all';
+    expect(parseVideoSpec(spec).success).toBe(true);
   });
 });

@@ -15,7 +15,8 @@
     "test": "turbo run test",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "setup:piper": "node tools/piper/setup-piper.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -29,5 +30,8 @@
   },
   "allowScripts": {
     "esbuild": false
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }

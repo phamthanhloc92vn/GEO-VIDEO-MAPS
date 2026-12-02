@@ -1,0 +1,35 @@
+{
+  "name": "@geovideo/mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP server (stdio): lets Claude write, preview and render GeoVideo VideoSpecs",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "geovideo-mcp": "./dist/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/lib.d.ts",
+      "default": "./dist/lib.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "start": "node dist/index.js",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@geovideo/ai-script": "*",
+    "@geovideo/geo-services": "*",
+    "@geovideo/render-worker": "*",
+    "@geovideo/scene-spec": "*",
+    "@geovideo/voiceover": "*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" font-family="'Be Vietnam Pro','Segoe UI',Arial,sans-serif">
+<defs>
+<pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#0b3d6b" stroke-opacity="0.06" stroke-width="1"/></pattern>
+</defs>
+<rect width="1200" height="900" fill="#fdfcf8"/>
+<rect width="1200" height="900" fill="url(#grid)"/>
+<text x="60" y="44" font-size="30" font-weight="800" fill="#0b3d6b">MẶT BẰNG CĂN HỘ 2 PHÒNG NGỦ</text>
+<text x="60" y="70" font-size="19" font-weight="500" fill="#6b7886">Sakura Riverside · tầng điển hình · diện tích tim tường ~68 m²</text>
+<rect x="60" y="80" width="64" height="5" rx="2.5" fill="#f2a93b"/>
+<g transform="translate(186 150)">
+<rect x="0" y="0" width="460" height="90" fill="#e4f1f8"/>
+<rect x="0" y="90" width="460" height="300" fill="#fbf3e4"/>
+<rect x="0" y="390" width="460" height="276" fill="#f7efe0"/>
+<rect x="460" y="0" width="368" height="250" fill="#eef3f9"/>
+<rect x="460" y="250" width="180" height="140" fill="#f6f3ec"/>
+<rect x="640" y="250" width="188" height="140" fill="#e6f1f7"/>
+<rect x="460" y="390" width="368" height="276" fill="#eef3f9"/>
+<g stroke="#bcd3e0" stroke-width="1">
+<path d="M640 250V390"/>
+<path d="M671 250V390"/>
+<path d="M702 250V390"/>
+<path d="M733 250V390"/>
+<path d="M764 250V390"/>
+<path d="M795 250V390"/>
+<path d="M826 250V390"/>
+<path d="M640 250H828"/>
+<path d="M640 278H828"/>
+<path d="M640 306H828"/>
+<path d="M640 334H828"/>
+<path d="M640 362H828"/>
+<path d="M640 390H828"/>
+<path d="M0 0V90"/>
+<path d="M46 0V90"/>
+<path d="M92 0V90"/>
+<path d="M138 0V90"/>
+<path d="M184 0V90"/>
+<path d="M230 0V90"/>
+<path d="M276 0V90"/>
+<path d="M322 0V90"/>
+<path d="M368 0V90"/>
+<path d="M414 0V90"/>
+<path d="M460 0V90"/>
+</g>
+<g stroke="#1f2d3d" fill="none" stroke-linecap="square">
+<rect x="0" y="0" width="828" height="666" stroke-width="12"/>
+<path d="M0 90H140" stroke-width="7"/>
+<path d="M360 90H460" stroke-width="7"/>
+<path d="M460 0V270" stroke-width="7"/>
+<path d="M460 370V666" stroke-width="7"/>
+<path d="M460 250H500" stroke-width="7"/>
+<path d="M560 250H828" stroke-width="7"/>
+<path d="M460 390H500" stroke-width="7"/>
+<path d="M560 390H828" stroke-width="7"/>
+<path d="M640 250V290" stroke-width="7"/>
+<path d="M640 350V390" stroke-width="7"/>
+<path d="M0 390H50" stroke-width="7"/>
+<path d="M380 390H460" stroke-width="7"/>
+</g>
+<rect x="0" y="-8" width="466" height="14" fill="#fff"/>
+<rect x="-8" y="-8" width="14" height="104" fill="#fff"/>
+<path d="M0 0H460M0 0V90" stroke="#5d6b7a" stroke-width="3"/>
+<path d="M0 6H460M6 0V90" stroke="#5d6b7a" stroke-width="1.4"/>
+<rect x="540" y="-6" width="200" height="12" fill="#fff"/>
+<path d="M540 -6H740M540 0H740M540 6H740M540 -6V6M740 -6V6" stroke="#5d6b7a" stroke-width="1.6" fill="none"/>
+<rect x="-6" y="480" width="12" height="100" fill="#fff"/>
+<path d="M-6 480V580M0 480V580M6 480V580M-6 480H6M-6 580H6" stroke="#5d6b7a" stroke-width="1.6" fill="none"/>
+<rect x="120" y="660" width="220" height="12" fill="#fff"/>
+<path d="M120 660H340M120 666H340M120 672H340M120 660V672M340 660V672" stroke="#5d6b7a" stroke-width="1.6" fill="none"/>
+<rect x="822" y="300" width="12" height="40" fill="#fff"/>
+<path d="M822 300V340M828 300V340M834 300V340M822 300H834M822 340H834" stroke="#5d6b7a" stroke-width="1.6" fill="none"/>
+<rect x="530" y="660" width="230" height="12" fill="#fff"/>
+<path d="M530 660H760M530 666H760M530 672H760M530 660V672M760 660V672" stroke="#5d6b7a" stroke-width="1.6" fill="none"/>
+<rect x="822" y="450" width="12" height="150" fill="#fff"/>
+<path d="M822 450V600M828 450V600M834 450V600M822 450H834M822 600H834" stroke="#5d6b7a" stroke-width="1.6" fill="none"/>
+<rect x="822" y="60" width="12" height="130" fill="#fff"/>
+<path d="M822 60V190M828 60V190M834 60V190M822 60H834M822 190H834" stroke="#5d6b7a" stroke-width="1.6" fill="none"/>
+<rect x="140" y="85" width="220" height="10" fill="#fff"/>
+<path d="M140 87H360M140 93H360M250 82V98" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="455" y="270" width="10" height="100" fill="#fff"/>
+<rect x="-7" y="290" width="14" height="60" fill="#fff"/>
+<path d="M0 290L60 290" stroke="#1f2d3d" stroke-width="3"/>
+<path d="M60 290A60 60 0 0 1 0 350" fill="none" stroke="#5d6b7a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="500" y="245" width="60" height="10" fill="#fff"/>
+<path d="M500 250L500 190" stroke="#1f2d3d" stroke-width="3"/>
+<path d="M500 190A60 60 0 0 1 560 250" fill="none" stroke="#5d6b7a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="500" y="385" width="60" height="10" fill="#fff"/>
+<path d="M500 390L500 450" stroke="#1f2d3d" stroke-width="3"/>
+<path d="M500 450A60 60 0 0 0 560 390" fill="none" stroke="#5d6b7a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="635" y="290" width="10" height="60" fill="#fff"/>
+<path d="M640 290L580 290" stroke="#1f2d3d" stroke-width="3"/>
+<path d="M580 290A60 60 0 0 0 640 350" fill="none" stroke="#5d6b7a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="8" y="128" width="24" height="110" rx="3" fill="#e9eef3" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="120" y="118" width="70" height="130" rx="14" fill="#f1dfc0" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="120" y="118" width="24" height="130" rx="10" fill="#e6cfa6" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="232" y="160" width="56" height="62" rx="6" fill="#ffffff" stroke="#5d6b7a" stroke-width="2"/>
+<circle cx="400" cy="150" r="14" fill="#cfe7d3" stroke="#5d6b7a" stroke-width="2"/>
+<circle cx="40" cy="45" r="18" fill="#cfe7d3" stroke="#5d6b7a" stroke-width="2"/>
+<circle cx="95" cy="45" r="12" fill="#cfe7d3" stroke="#5d6b7a" stroke-width="2"/>
+<circle cx="395" cy="45" r="14" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="420" y="30" width="28" height="30" rx="4" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="372" y="66" width="24" height="18" rx="3" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="8" y="400" width="52" height="242" rx="3" fill="#e9eef3" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="8" y="608" width="270" height="50" rx="3" fill="#e9eef3" stroke="#5d6b7a" stroke-width="2"/>
+<circle cx="34" cy="515" r="15" fill="#dbe7f0" stroke="#5d6b7a" stroke-width="2"/>
+<circle cx="22" cy="435" r="8" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<circle cx="46" cy="435" r="8" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<circle cx="22" cy="459" r="8" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<circle cx="46" cy="459" r="8" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="404" y="604" width="48" height="54" rx="4" fill="#dbe7f0" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="176" y="500" width="150" height="70" rx="8" fill="#f1dfc0" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="191" y="478" width="30" height="18" rx="6" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="191" y="574" width="30" height="18" rx="6" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="236" y="478" width="30" height="18" rx="6" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="236" y="574" width="30" height="18" rx="6" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="281" y="478" width="30" height="18" rx="6" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="281" y="574" width="30" height="18" rx="6" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="640" y="48" width="180" height="162" rx="6" fill="#ffffff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="640" y="48" width="32" height="162" rx="4" fill="#dfe8f1" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="752" y="64" width="58" height="52" rx="14" fill="#ffffff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="752" y="140" width="58" height="52" rx="14" fill="#ffffff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="784" y="12" width="36" height="32" rx="4" fill="#f1dfc0" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="784" y="214" width="36" height="32" rx="4" fill="#f1dfc0" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="468" y="62" width="54" height="168" rx="3" fill="#f1dfc0" stroke="#5d6b7a" stroke-width="2"/>
+<path d="M468 62L522 230M522 62L468 230" stroke="#5d6b7a" stroke-width="1.2" opacity="0.5"/>
+<rect x="640" y="440" width="180" height="144" rx="6" fill="#ffffff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="640" y="440" width="32" height="144" rx="4" fill="#dfe8f1" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="752" y="452" width="58" height="52" rx="14" fill="#ffffff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="752" y="520" width="58" height="52" rx="14" fill="#ffffff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="784" y="404" width="36" height="32" rx="4" fill="#f1dfc0" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="468" y="410" width="54" height="170" rx="3" fill="#f1dfc0" stroke="#5d6b7a" stroke-width="2"/>
+<path d="M468 410L522 580M522 410L468 580" stroke="#5d6b7a" stroke-width="1.2" opacity="0.5"/>
+<rect x="560" y="616" width="84" height="40" rx="3" fill="#f1dfc0" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="588" y="596" width="28" height="20" rx="8" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="786" y="262" width="34" height="42" rx="8" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="652" y="258" width="46" height="30" rx="6" fill="#fff" stroke="#5d6b7a" stroke-width="2"/>
+<circle cx="675" cy="273" r="8" fill="#dbe7f0" stroke="#5d6b7a" stroke-width="2"/>
+<rect x="740" y="326" width="80" height="58" rx="3" fill="#dbe7f0" stroke="#5d6b7a" stroke-width="2"/>
+<path d="M740 326L820 384" stroke="#5d6b7a" stroke-width="1.2"/>
+<text x="330" y="265" text-anchor="middle" font-size="25" font-weight="700" fill="#0b3d6b">Phòng khách</text>
+<text x="330" y="288" text-anchor="middle" font-size="18" font-weight="500" fill="#6b7886">17,0 m²</text>
+<text x="250" y="428" text-anchor="middle" font-size="25" font-weight="700" fill="#0b3d6b">Bếp</text>
+<text x="250" y="451" text-anchor="middle" font-size="18" font-weight="500" fill="#6b7886">15,7 m²</text>
+<text x="300" y="52" text-anchor="middle" font-size="20" font-weight="700" fill="#0b3d6b">Ban công</text>
+<text x="585" y="150" text-anchor="middle" font-size="25" font-weight="700" fill="#0b3d6b">PN1</text>
+<text x="585" y="173" text-anchor="middle" font-size="18" font-weight="500" fill="#6b7886">11,4 m²</text>
+<text x="585" y="500" text-anchor="middle" font-size="25" font-weight="700" fill="#0b3d6b">PN2</text>
+<text x="585" y="523" text-anchor="middle" font-size="18" font-weight="500" fill="#6b7886">12,5 m²</text>
+<text x="695" y="335" text-anchor="middle" font-size="22" font-weight="700" fill="#0b3d6b">WC</text>
+<text x="550" y="322" text-anchor="middle" font-size="16" font-weight="500" fill="#8a96a3">Sảnh</text>
+<path d="M0 -44H828M0 -52V-36M828 -52V-36" stroke="#f2a93b" stroke-width="2"/>
+<text x="414" y="-54" text-anchor="middle" font-size="18" font-weight="600" fill="#7b5a14">9,20 m</text>
+<path d="M-54 0V666M-62 0H-46M-62 666H-46" stroke="#f2a93b" stroke-width="2"/>
+<text transform="translate(-64 333) rotate(-90)" text-anchor="middle" font-size="18" font-weight="600" fill="#7b5a14">7,40 m</text>
+</g>
+<g transform="translate(1100 140)"><circle r="34" fill="#fff" stroke="#0b3d6b" stroke-width="2"/><path d="M0 -26L9 10 0 3-9 10z" fill="#0b3d6b"/><text y="-42" text-anchor="middle" font-size="18" font-weight="800" fill="#0b3d6b">B</text></g>
+<g transform="translate(186 852)"><path d="M0 0H90" stroke="#0b3d6b" stroke-width="4"/><path d="M0 -7V7M90 -7V7M45 -5V5" stroke="#0b3d6b" stroke-width="2"/><text x="104" y="6" font-size="17" font-weight="600" fill="#6b7886">1 m</text></g>
+<g transform="translate(560 846)" font-size="16" fill="#6b7886"><rect y="-4" width="34" height="14" fill="#1f2d3d"/><text x="46" y="8">Tường</text><rect x="120" y="-4" width="34" height="14" fill="#fbf3e4" stroke="#5d6b7a"/><text x="166" y="8">Nội thất</text></g>
+</svg>

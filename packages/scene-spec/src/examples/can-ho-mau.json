@@ -34,34 +34,43 @@
     {
       "id": "logo",
       "kind": "logo",
-      "url": "https://example.com/assets/sakura-logo.png",
+      "url": "sample/logo.svg",
       "alt": "Logo Sakura Riverside"
     },
     {
       "id": "photo-living",
       "kind": "image",
-      "url": "https://example.com/assets/phong-khach.jpg",
+      "url": "sample/phong-khach.svg",
       "alt": "Phòng khách căn hộ mẫu"
     },
     {
       "id": "photo-pool",
       "kind": "image",
-      "url": "https://example.com/assets/ho-boi.jpg",
+      "url": "sample/ho-boi.svg",
       "alt": "Hồ bơi tầng thượng"
     },
     {
       "id": "floorplan-2pn",
       "kind": "floorplan",
-      "url": "https://example.com/assets/mat-bang-2pn.png",
+      "url": "sample/mat-bang-2pn.svg",
       "alt": "Mặt bằng căn 2 phòng ngủ"
     },
-    { "id": "voiceover", "kind": "audio", "url": "https://example.com/assets/voiceover-vi.mp3" },
-    { "id": "music", "kind": "audio", "url": "https://example.com/assets/nhac-nen.mp3" }
+    {
+      "id": "music",
+      "kind": "audio",
+      "url": "sample/nhac-nen.m4a"
+    }
   ],
   "audio": {
-    "voiceoverAssetId": "voiceover",
     "musicAssetId": "music",
-    "musicVolume": 0.25
+    "musicVolume": 0.6,
+    "voice": {
+      "provider": "piper",
+      "voice": "vi_VN-vais1000-medium"
+    },
+    "pronunciations": {
+      "Sakura Riverside": "Sa cu ra Ri vơ sai"
+    }
   },
   "scenes": [
     {
@@ -79,7 +88,13 @@
           "pitch": 0,
           "easing": "linear"
         },
-        { "at": 0.6, "center": [106.7655, 10.8467], "zoom": 9, "pitch": 20, "easing": "flyTo" },
+        {
+          "at": 0.6,
+          "center": [106.7655, 10.8467],
+          "zoom": 9,
+          "pitch": 20,
+          "easing": "flyTo"
+        },
         {
           "at": 1,
           "center": [106.7655, 10.8467],
@@ -94,10 +109,22 @@
     {
       "id": "location",
       "type": "location_highlight",
-      "durationSec": 6,
-      "transition": { "type": "fade", "durationSec": 1 },
+      "durationSec": 9,
+      "transition": {
+        "type": "fade",
+        "durationSec": 1
+      },
       "center": [106.7655, 10.8467],
       "zoom": 15.5,
+      "boundary": [
+        [
+          [106.76481, 10.8476],
+          [106.76619, 10.8476],
+          [106.76619, 10.8458],
+          [106.76481, 10.8458],
+          [106.76481, 10.8476]
+        ]
+      ],
       "pinLabel": "Sakura Riverside",
       "showRadiusKm": [1, 3, 5],
       "narration": "Dự án nằm ngay mặt tiền Xa lộ Hà Nội, cửa ngõ phía Đông của thành phố."
@@ -105,8 +132,11 @@
     {
       "id": "connectivity",
       "type": "connectivity",
-      "durationSec": 10,
-      "transition": { "type": "slide", "durationSec": 1 },
+      "durationSec": 12,
+      "transition": {
+        "type": "slide",
+        "durationSec": 1
+      },
       "origin": [106.7655, 10.8467],
       "destinations": [
         {
@@ -114,28 +144,122 @@
           "location": [106.7745, 10.8475],
           "category": "metro",
           "travelMinutes": 5,
-          "mode": "walk"
+          "mode": "walk",
+          "route": [
+            [106.7655, 10.8467],
+            [106.76538, 10.84676],
+            [106.76733, 10.85027],
+            [106.76775, 10.84983],
+            [106.76846, 10.8497],
+            [106.77334, 10.84954],
+            [106.77481, 10.84837],
+            [106.77451, 10.8475],
+            [106.7745, 10.8475]
+          ]
         },
         {
           "name": "Vincom Mega Mall Thảo Điền",
           "location": [106.7418, 10.8013],
           "category": "mall",
           "travelMinutes": 20,
-          "mode": "drive"
+          "mode": "drive",
+          "route": [
+            [106.7655, 10.8467],
+            [106.76538, 10.84676],
+            [106.76532, 10.84571],
+            [106.76973, 10.8433],
+            [106.76547, 10.83575],
+            [106.7658, 10.83548],
+            [106.75917, 10.82348],
+            [106.75829, 10.82038],
+            [106.7563, 10.81014],
+            [106.75543, 10.80806],
+            [106.75374, 10.80576],
+            [106.75184, 10.80428],
+            [106.74986, 10.80332],
+            [106.74637, 10.80253],
+            [106.7465, 10.80212],
+            [106.7476, 10.80256],
+            [106.74768, 10.802],
+            [106.73666, 10.7999],
+            [106.73654, 10.80048],
+            [106.74177, 10.80145],
+            [106.7418, 10.8013]
+          ]
         },
         {
           "name": "Bệnh viện Thủ Đức",
           "location": [106.755, 10.849],
           "category": "hospital",
           "travelMinutes": 8,
-          "mode": "drive"
+          "mode": "drive",
+          "route": [
+            [106.7655, 10.8467],
+            [106.76538, 10.84676],
+            [106.76525, 10.84652],
+            [106.76292, 10.84773],
+            [106.7619, 10.84631],
+            [106.76135, 10.84606],
+            [106.75949, 10.84838],
+            [106.75689, 10.84679],
+            [106.7565, 10.84899],
+            [106.75518, 10.84977],
+            [106.75471, 10.84915],
+            [106.75484, 10.84892],
+            [106.755, 10.849]
+          ]
         },
         {
           "name": "Sân bay Tân Sơn Nhất",
           "location": [106.652, 10.8185],
           "category": "airport",
           "travelMinutes": 35,
-          "mode": "drive"
+          "mode": "drive",
+          "route": [
+            [106.7655, 10.8467],
+            [106.76538, 10.84676],
+            [106.76525, 10.84652],
+            [106.76292, 10.84773],
+            [106.7619, 10.84631],
+            [106.76135, 10.84606],
+            [106.75893, 10.84917],
+            [106.75866, 10.85067],
+            [106.75707, 10.85128],
+            [106.75491, 10.85122],
+            [106.75348, 10.84958],
+            [106.75367, 10.84942],
+            [106.75213, 10.84757],
+            [106.74575, 10.84081],
+            [106.74456, 10.84079],
+            [106.74388, 10.84132],
+            [106.74243, 10.8406],
+            [106.73643, 10.83905],
+            [106.73414, 10.8382],
+            [106.7327, 10.83744],
+            [106.72252, 10.82915],
+            [106.71976, 10.82757],
+            [106.68882, 10.81916],
+            [106.68601, 10.81791],
+            [106.68177, 10.81545],
+            [106.67901, 10.81419],
+            [106.67542, 10.8154],
+            [106.67437, 10.8155],
+            [106.67083, 10.81437],
+            [106.66557, 10.8139],
+            [106.66501, 10.81304],
+            [106.66437, 10.80591],
+            [106.66345, 10.80609],
+            [106.66238, 10.80502],
+            [106.66132, 10.8053],
+            [106.66112, 10.80459],
+            [106.65895, 10.80535],
+            [106.65673, 10.80569],
+            [106.65509, 10.8063],
+            [106.65534, 10.81073],
+            [106.65651, 10.81241],
+            [106.65625, 10.8131],
+            [106.652, 10.8185]
+          ]
         }
       ],
       "narration": "Chỉ vài phút di chuyển đến ga Metro, bệnh viện, trung tâm thương mại và sân bay."
@@ -144,15 +268,36 @@
       "id": "amenities",
       "type": "amenities_grid",
       "durationSec": 7,
-      "transition": { "type": "fade", "durationSec": 1 },
+      "transition": {
+        "type": "fade",
+        "durationSec": 1
+      },
       "title": "Tiện ích nội khu",
       "items": [
-        { "name": "Hồ bơi tầng thượng", "icon": "pool" },
-        { "name": "Phòng gym", "icon": "dumbbell" },
-        { "name": "Công viên ven sông", "icon": "tree" },
-        { "name": "Trường mầm non", "icon": "school" },
-        { "name": "Siêu thị tiện lợi", "icon": "shop" },
-        { "name": "An ninh 24/7", "icon": "shield" }
+        {
+          "name": "Hồ bơi tầng thượng",
+          "icon": "pool"
+        },
+        {
+          "name": "Phòng gym",
+          "icon": "dumbbell"
+        },
+        {
+          "name": "Công viên ven sông",
+          "icon": "tree"
+        },
+        {
+          "name": "Trường mầm non",
+          "icon": "school"
+        },
+        {
+          "name": "Siêu thị tiện lợi",
+          "icon": "shop"
+        },
+        {
+          "name": "An ninh 24/7",
+          "icon": "shield"
+        }
       ],
       "narration": "Hệ thống tiện ích đầy đủ cho cả gia đình."
     },
@@ -160,43 +305,70 @@
       "id": "interior",
       "type": "photo_kenburns",
       "durationSec": 8,
-      "transition": { "type": "zoom", "durationSec": 1 },
+      "transition": {
+        "type": "zoom",
+        "durationSec": 1
+      },
       "assetIds": ["photo-living", "photo-pool"],
       "captions": [
         "Phòng khách rộng rãi, đón sáng tự nhiên",
         "Hồ bơi tầng thượng nhìn ra sông Sài Gòn"
-      ]
+      ],
+      "narration": "Phòng khách rộng rãi đón nắng tự nhiên, cùng hồ bơi tầng thượng nhìn ra sông Sài Gòn."
     },
     {
       "id": "floorplan",
       "type": "floorplan_reveal",
       "durationSec": 6,
-      "transition": { "type": "fade", "durationSec": 1 },
+      "transition": {
+        "type": "fade",
+        "durationSec": 1
+      },
       "assetId": "floorplan-2pn",
       "title": "Căn hộ 2 phòng ngủ",
-      "areaText": "68 m²"
+      "areaText": "68 m²",
+      "narration": "Căn hai phòng ngủ rộng 68 m², bố trí thông minh, tối ưu từng góc nhỏ."
     },
     {
       "id": "progress",
       "type": "progress_timeline",
       "durationSec": 6,
-      "transition": { "type": "slide", "durationSec": 1 },
+      "transition": {
+        "type": "slide",
+        "durationSec": 1
+      },
       "milestones": [
-        { "date": "2025-03-01", "label": "Khởi công xây dựng", "done": true },
-        { "date": "2026-06-30", "label": "Cất nóc", "done": true },
-        { "date": "2027-09-30", "label": "Bàn giao căn hộ", "done": false }
-      ]
+        {
+          "date": "2025-03-01",
+          "label": "Khởi công xây dựng",
+          "done": true
+        },
+        {
+          "date": "2026-06-30",
+          "label": "Cất nóc",
+          "done": true
+        },
+        {
+          "date": "2027-09-30",
+          "label": "Bàn giao căn hộ",
+          "done": false
+        }
+      ],
+      "narration": "Dự án khởi công từ tháng 3 năm 2025 và dự kiến bàn giao vào ngày 30/09/2027."
     },
     {
       "id": "cta",
       "type": "price_cta",
       "durationSec": 6,
-      "transition": { "type": "fade", "durationSec": 1 },
+      "transition": {
+        "type": "fade",
+        "durationSec": 1
+      },
       "headline": "Sở hữu căn hộ Sakura Riverside ngay hôm nay",
       "priceText": "Từ 2,8 tỷ đồng/căn",
       "hotline": "0900 123 456",
       "qrUrl": "https://example.com/sakura-riverside",
-      "narration": "Liên hệ hotline để nhận ưu đãi và tham quan căn hộ mẫu."
+      "narration": "Liên hệ hotline 0900 123 456 để nhận ưu đãi và tham quan căn hộ mẫu."
     }
   ]
 }

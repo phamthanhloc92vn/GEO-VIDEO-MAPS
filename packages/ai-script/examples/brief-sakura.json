@@ -1,0 +1,89 @@
+{
+  "name": "Sakura Riverside",
+  "address": "Xa lộ Hà Nội, phường Linh Trung, TP. Thủ Đức, TP. Hồ Chí Minh",
+  "location": [106.7655, 10.8467],
+  "developer": "Công ty CP Bất động sản Hướng Dương (dự án hư cấu)",
+  "description": "Khu căn hộ ven sông hư cấu ngay mặt tiền Xa lộ Hà Nội, cửa ngõ phía Đông của thành phố. Thiết kế hiện đại, nhiều cây xanh và ánh sáng tự nhiên, phù hợp gia đình trẻ và người đi làm muốn ở gần ga Metro số 1.",
+  "priceText": "Từ 2,8 tỷ đồng/căn",
+  "hotline": "0900 123 456",
+  "qrUrl": "https://example.com/sakura-riverside",
+  "highlights": [
+    "Mặt tiền Xa lộ Hà Nội, gần ga Metro số 1",
+    "Hồ bơi tầng thượng nhìn ra sông",
+    "Căn hộ 2 phòng ngủ 68 m²"
+  ],
+  "amenities": [
+    "Hồ bơi tầng thượng",
+    "Phòng gym",
+    "Công viên ven sông",
+    "Trường mầm non",
+    "Siêu thị tiện lợi",
+    "An ninh 24/7"
+  ],
+  "nearby": [
+    {
+      "name": "Ga Metro Bình Thái",
+      "category": "metro",
+      "mode": "walk"
+    },
+    {
+      "name": "Vincom Mega Mall Thảo Điền",
+      "category": "mall",
+      "mode": "drive"
+    },
+    {
+      "name": "Bệnh viện Thủ Đức",
+      "category": "hospital",
+      "mode": "drive"
+    },
+    {
+      "name": "Sân bay Tân Sơn Nhất",
+      "category": "airport",
+      "mode": "drive"
+    }
+  ],
+  "photos": [
+    {
+      "url": "sample/phong-khach.svg",
+      "caption": "Phòng khách rộng rãi, đón sáng tự nhiên"
+    },
+    {
+      "url": "sample/ho-boi.svg",
+      "caption": "Hồ bơi tầng thượng nhìn ra sông Sài Gòn"
+    }
+  ],
+  "floorplans": [
+    {
+      "url": "sample/mat-bang-2pn.svg",
+      "title": "Căn hộ 2 phòng ngủ",
+      "areaText": "68 m²"
+    }
+  ],
+  "milestones": [
+    {
+      "date": "2025-03-01",
+      "label": "Khởi công xây dựng",
+      "done": true
+    },
+    {
+      "date": "2026-06-30",
+      "label": "Cất nóc",
+      "done": true
+    },
+    {
+      "date": "2027-09-30",
+      "label": "Bàn giao căn hộ",
+      "done": false
+    }
+  ],
+  "logoUrl": "sample/logo.svg",
+  "brand": {
+    "primaryColor": "#0B3D6B",
+    "secondaryColor": "#F2A93B",
+    "fontFamily": "Be Vietnam Pro"
+  },
+  "aspectRatio": "16:9",
+  "targetDurationSec": 45,
+  "tone": "hiện đại, gần gũi, phù hợp gia đình trẻ",
+  "musicUrl": "sample/nhac-nen.m4a"
+}

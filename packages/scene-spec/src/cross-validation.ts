@@ -11,6 +11,7 @@ interface SpecShape {
     camera?: { at: number }[] | undefined;
     assetIds?: string[];
     assetId?: string;
+    narrationAudio?: { assetId: string; offsetSec: number; durationSec: number } | undefined;
   }[];
 }
 
@@ -43,6 +44,17 @@ export function checkCrossFields(spec: SpecShape, ctx: z.RefinementCtx): void {
 
     requireAsset(scene.assetId, [...at, 'assetId']);
     scene.assetIds?.forEach((id, j) => requireAsset(id, [...at, 'assetIds', j]));
+
+    const na = scene.narrationAudio;
+    if (na) {
+      requireAsset(na.assetId, [...at, 'narrationAudio', 'assetId']);
+      if (na.offsetSec + na.durationSec > scene.durationSec + 1e-6) {
+        issue(
+          [...at, 'narrationAudio', 'durationSec'],
+          'Narration audio must end before its scene ends (offsetSec + durationSec <= scene.durationSec)',
+        );
+      }
+    }
 
     scene.camera?.forEach((kf, j, all) => {
       const prev = all[j - 1];

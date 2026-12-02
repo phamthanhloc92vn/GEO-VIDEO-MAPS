@@ -37,11 +37,35 @@ export const BrandSchema = z.strictObject({
   logoAssetId: AssetIdSchema.optional(),
 });
 
+/** Text-to-speech providers a spec can name. Which ones are actually available is up to the host. */
+export const TtsProviderIdSchema = z.enum(['piper', 'fptai']);
+export type TtsProviderId = z.infer<typeof TtsProviderIdSchema>;
+
+export const VoiceSchema = z.strictObject({
+  provider: TtsProviderIdSchema,
+  /** Piper: voice name (e.g. "vi_VN-vais1000-medium"); FPT.AI: voice id (e.g. "banmai"). */
+  voice: z.string().min(1),
+  /** Piper only: speaking length scale (1 = normal, >1 slower, <1 faster). */
+  lengthScale: z.number().min(0.5).max(2).optional(),
+  /** FPT.AI only: speaking speed -3 (slowest) .. 3 (fastest). */
+  speed: z.number().int().min(-3).max(3).optional(),
+});
+export type Voice = z.infer<typeof VoiceSchema>;
+
 export const AudioSchema = z.strictObject({
   voiceoverAssetId: AssetIdSchema.optional(),
   musicAssetId: AssetIdSchema.optional(),
   musicVolume: z.number().min(0).max(1).default(0.3),
+  /** Voice used to generate scene narration (see @geovideo/voiceover). */
+  voice: VoiceSchema.optional(),
+  /** Burn subtitles for narrated scenes; default true when narration audio exists. */
+  subtitles: z.boolean().optional(),
+  /** Spoken respellings for names/words the TTS mispronounces (whole word, case-insensitive). */
+  pronunciations: z.record(z.string().min(1), z.string()).optional(),
+  /** Attribution lines shown on the closing scene (e.g. the voice licence); set by addVoiceover. */
+  credits: z.array(z.string().min(1)).optional(),
 });
+export type AudioConfig = z.infer<typeof AudioSchema>;
 
 export const VideoSpecSchema = z
   .strictObject({

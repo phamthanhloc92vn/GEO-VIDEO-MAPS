@@ -2,14 +2,22 @@
 import { parseCliArgs, USAGE } from './args.js';
 import type { CliOptions } from './args.js';
 import { defaultConcurrency } from './concurrency.js';
+import { parseVideoSpec } from '@geovideo/scene-spec';
 import { RenderCancelledError, SpecLoadError, SpecValidationError } from './errors.js';
+import { VoiceoverError } from '@geovideo/voiceover';
 import { formatProgressLine } from './progress.js';
 import { renderVideo } from './render.js';
+import { describeVoice } from './voiceover.js';
+import { resolveRoutes } from './routes.js';
 import {
+  CONNECTIVITY_ONLY_COMPOSITION,
   EXAMPLE_KEYWORD,
   GLOBE_ONLY_COMPOSITION,
+  LOCATION_ONLY_COMPOSITION,
   loadSpecSource,
+  makeConnectivityOnlySpec,
   makeGlobeOnlySpec,
+  makeLocationOnlySpec,
 } from './spec-source.js';
 
 async function main(argv: string[]): Promise<number> {
@@ -38,6 +46,27 @@ async function main(argv: string[]): Promise<number> {
   if (opts.spec === EXAMPLE_KEYWORD && opts.composition === GLOBE_ONLY_COMPOSITION) {
     spec = makeGlobeOnlySpec();
   }
+  if (opts.spec === EXAMPLE_KEYWORD && opts.composition === LOCATION_ONLY_COMPOSITION) {
+    spec = makeLocationOnlySpec();
+  }
+  if (opts.spec === EXAMPLE_KEYWORD && opts.composition === CONNECTIVITY_ONLY_COMPOSITION) {
+    spec = makeConnectivityOnlySpec();
+  }
+
+  if (opts.resolveRoutes) {
+    // Invalid specs are left for renderVideo to report (it prints every error by path).
+    if (parseVideoSpec(spec).success) {
+      const resolved = await resolveRoutes(spec as Parameters<typeof resolveRoutes>[0]);
+      spec = resolved.spec;
+      console.log(
+        `Routes: ${resolved.resolved} resolved, ${resolved.skipped} already present, ` +
+          `${resolved.warnings.length} failed`,
+      );
+      for (const w of resolved.warnings) {
+        console.warn(`Warning: ${w.sceneId} / ${w.destination}: ${w.message}`);
+      }
+    }
+  }
 
   const concurrency = opts.concurrency ?? defaultConcurrency();
   console.log(`Rendering ${opts.composition} -> ${opts.out} (concurrency ${concurrency})`);
@@ -55,6 +84,28 @@ async function main(argv: string[]): Promise<number> {
       compositionId: opts.composition,
       concurrency,
       signal: controller.signal,
+      voiceover: opts.voiceover
+        ? {
+            voice: {
+              provider: opts.voiceProvider,
+              voice: opts.voice,
+              speed: opts.voiceSpeed,
+            },
+            onVoice: (v) => console.log(describeVoice(v)),
+          }
+        : false,
+      onVoiceover: ({ result, srtPath }) => {
+        const cached = result.clips.filter((c) => c.cached).length;
+        console.log(
+          `Giọng đọc: ${result.clips.length} đoạn (${cached} lấy từ cache), phụ đề: ${srtPath}`,
+        );
+        for (const c of result.changes) {
+          console.log(
+            `  Kéo dài scene "${c.sceneId}": ${c.fromSec} s -> ${c.toSec} s (${c.reason})`,
+          );
+        }
+        if (result.changes.length === 0) console.log('  Không scene nào cần kéo dài.');
+      },
       ...(opts.crf !== undefined ? { crf: opts.crf } : {}),
       onProgress: (p) => {
         const line = formatProgressLine(p);
@@ -84,6 +135,8 @@ async function main(argv: string[]): Promise<number> {
     if (isTty) process.stdout.write('\n');
     if (error instanceof SpecValidationError) {
       console.error(`Error: ${error.message}`);
+    } else if (error instanceof VoiceoverError) {
+      console.error(`Lỗi giọng đọc: ${error.message}`);
     } else if (error instanceof RenderCancelledError) {
       console.error('Cancelled.');
     } else {

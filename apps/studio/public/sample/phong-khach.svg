@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3ece1"/><stop offset="1" stop-color="#e5d9c8"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c79a6b"/><stop offset="1" stop-color="#a97a4e"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fc1ea"/><stop offset="0.65" stop-color="#cfeaf8"/><stop offset="1" stop-color="#fdf1d6"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.3" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#fff7d6" stop-opacity="0.95"/><stop offset="1" stop-color="#fff7d6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity="0.55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sofa" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c5a8f"/><stop offset="1" stop-color="#0b3d6b"/>
+    </linearGradient>
+    <linearGradient id="vignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.6" stop-color="#2a1a08" stop-opacity="0"/><stop offset="1" stop-color="#2a1a08" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <!-- wall and floor -->
+  <rect width="1600" height="620" fill="url(#wall)"/>
+  <rect y="620" width="1600" height="280" fill="url(#floor)"/>
+  <g stroke="#8f6238" stroke-opacity="0.35" stroke-width="2">
+    <path d="M0 700H1600M0 790H1600M0 870H1600"/>
+    <path d="M200 620L40 900M520 620L400 900M840 620L790 900M1160 620L1180 900M1480 620L1580 900"/>
+  </g>
+  <rect y="606" width="1600" height="16" fill="#f8f4ec"/>
+  <!-- big window -->
+  <rect x="860" y="70" width="640" height="540" rx="6" fill="#fbfaf6"/>
+  <rect x="884" y="94" width="592" height="492" fill="url(#sky)"/>
+  <circle cx="1090" cy="190" r="190" fill="url(#sun)"/>
+  <g fill="#9fc3da" opacity="0.8">
+    <rect x="884" y="400" width="70" height="186"/><rect x="960" y="340" width="56" height="246"/>
+    <rect x="1024" y="430" width="80" height="156"/><rect x="1110" y="370" width="60" height="216"/>
+    <rect x="1180" y="300" width="64" height="286"/><rect x="1252" y="410" width="90" height="176"/>
+    <rect x="1350" y="350" width="56" height="236"/><rect x="1414" y="440" width="62" height="146"/>
+  </g>
+  <g fill="#7ba6c2" opacity="0.9">
+    <rect x="900" y="470" width="60" height="116"/><rect x="1040" y="500" width="70" height="86"/>
+    <rect x="1200" y="460" width="70" height="126"/><rect x="1330" y="500" width="70" height="86"/>
+  </g>
+  <rect x="884" y="530" width="592" height="56" fill="#6fae7c" opacity="0.75"/>
+  <path d="M884 548c60-24 100-16 160 0s110 10 170-8 120-12 180 6 100 4 82 4v44H884z" fill="#5a9a6a" opacity="0.8"/>
+  <g stroke="#fbfaf6" stroke-width="12"><path d="M1180 94V586M884 340H1476"/></g>
+  <path d="M884 94H1476V586H884z" fill="none" stroke="#e9e4d8" stroke-width="3"/>
+  <!-- curtains -->
+  <path d="M820 60h120v560c-50-20-100-80-100-200S850 140 820 60z" fill="#f6efe3"/>
+  <path d="M830 60c20 90 60 170 60 360s-30 150-70 200" fill="none" stroke="#e3d8c4" stroke-width="5"/>
+  <path d="M1540 60h-100v560c40-20 90-80 90-200s-20-280 10-360z" fill="#f6efe3"/>
+  <rect x="800" y="52" width="760" height="14" rx="7" fill="#7b5a3a"/>
+  <!-- sun beam on floor -->
+  <path d="M900 620H1450L1180 900H560z" fill="url(#beam)"/>
+  <g stroke="#fff3c4" stroke-opacity="0.35" stroke-width="3"><path d="M1180 620L930 900M1180 620L1300 900"/></g>
+  <!-- rug -->
+  <ellipse cx="640" cy="790" rx="480" ry="76" fill="#e9dfcf"/>
+  <ellipse cx="640" cy="790" rx="430" ry="62" fill="none" stroke="#f2a93b" stroke-width="4" stroke-opacity="0.8"/>
+  <ellipse cx="640" cy="790" rx="380" ry="50" fill="#d9ccb5" opacity="0.55"/>
+  <!-- wall art -->
+  <rect x="150" y="150" width="240" height="320" rx="6" fill="#fff"/>
+  <rect x="168" y="168" width="204" height="284" fill="#0b3d6b"/>
+  <circle cx="270" cy="270" r="62" fill="#f2a93b"/>
+  <path d="M168 452V370c40-40 80-30 120 0s60 30 84 0v82z" fill="#1c5a8f"/>
+  <rect x="440" y="150" width="140" height="190" rx="6" fill="#fff"/>
+  <rect x="456" y="166" width="108" height="158" fill="#f2e3c6"/>
+  <path d="M510 300c-34-30-20-80 8-110 26 40 40 80-8 110z" fill="#6fae7c"/>
+  <!-- sofa -->
+  <rect x="150" y="560" width="760" height="170" rx="46" fill="url(#sofa)"/>
+  <rect x="190" y="520" width="680" height="110" rx="40" fill="#1c5a8f"/>
+  <rect x="190" y="600" width="680" height="110" rx="34" fill="#164f7e"/>
+  <rect x="120" y="580" width="90" height="190" rx="36" fill="#0b3d6b"/>
+  <rect x="850" y="580" width="90" height="190" rx="36" fill="#0b3d6b"/>
+  <rect x="230" y="540" width="120" height="110" rx="26" fill="#f2a93b" transform="rotate(-6 290 595)"/>
+  <rect x="420" y="560" width="110" height="100" rx="24" fill="#f6e3b8"/>
+  <rect x="700" y="545" width="120" height="110" rx="26" fill="#e9f0f6" transform="rotate(5 760 600)"/>
+  <rect x="190" y="728" width="14" height="30" rx="4" fill="#5b3b1d"/><rect x="856" y="728" width="14" height="30" rx="4" fill="#5b3b1d"/>
+  <!-- coffee table -->
+  <ellipse cx="640" cy="790" rx="190" ry="34" fill="#4a2f17" opacity="0.28"/>
+  <rect x="470" y="738" width="340" height="30" rx="14" fill="#f5efe4"/>
+  <rect x="500" y="766" width="14" height="46" rx="5" fill="#8d6a45"/><rect x="766" y="766" width="14" height="46" rx="5" fill="#8d6a45"/>
+  <rect x="560" y="712" width="90" height="26" rx="6" fill="#0b3d6b"/><rect x="570" y="698" width="70" height="14" rx="5" fill="#f2a93b"/>
+  <path d="M720 738c-4-30 0-44 10-52 10 8 14 22 10 52z" fill="#fff"/>
+  <path d="M730 686c-2-22 10-30 6-42 14 10 18 30 4 42z" fill="#6fae7c"/>
+  <!-- floor lamp -->
+  <rect x="1000" y="392" width="6" height="320" fill="#4a3a28"/>
+  <path d="M950 392l30-90h46l30 90z" fill="#f8e3b0"/>
+  <ellipse cx="1003" cy="392" rx="53" ry="8" fill="#e8c778"/>
+  <ellipse cx="1003" cy="716" rx="46" ry="10" fill="#4a3a28"/>
+  <!-- plant -->
+  <path d="M1400 700h110l-14 100h-82z" fill="#f2a93b"/>
+  <g fill="#4c9a62"><path d="M1455 700c-70-40-80-130-30-190 20 70 40 110 30 190z"/>
+  <path d="M1455 700c10-90 40-150 100-190-10 80-30 140-100 190z" fill="#3d8453"/>
+  <path d="M1455 700c-20-80-10-160 20-230 30 70 24 150-20 230z" fill="#5fae75"/></g>
+  <!-- pendant lights -->
+  <g stroke="#4a3a28" stroke-width="3"><path d="M360 0V96M560 0V76"/></g>
+  <path d="M320 96h80c0-30-16-50-40-50s-40 20-40 50z" fill="#f2a93b"/>
+  <path d="M520 76h80c0-30-16-50-40-50s-40 20-40 50z" fill="#0b3d6b"/>
+  <ellipse cx="360" cy="98" rx="30" ry="6" fill="#fff3c4"/><ellipse cx="560" cy="78" rx="30" ry="6" fill="#fff3c4"/>
+  <rect width="1600" height="900" fill="url(#vignette)"/>
+</svg>

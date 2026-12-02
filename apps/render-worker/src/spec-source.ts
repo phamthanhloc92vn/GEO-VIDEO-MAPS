@@ -6,6 +6,8 @@ import { SpecLoadError } from './errors.js';
 export const EXAMPLE_KEYWORD = 'example';
 export const GLOBE_ONLY_COMPOSITION = 'GlobeZoomOnly';
 export const GLOBE_ONLY_SECONDS = 8;
+export const LOCATION_ONLY_COMPOSITION = 'LocationOnly';
+export const CONNECTIVITY_ONLY_COMPOSITION = 'ConnectivityOnly';
 
 /**
  * Loads a spec for the CLI. "example" returns the built-in example; anything else is a path to a
@@ -36,4 +38,22 @@ export function makeGlobeOnlySpec(spec: VideoSpec = exampleSpec): VideoSpec {
   const globe = spec.scenes.find((s) => s.type === 'globe_zoom_in');
   if (!globe) throw new Error('Spec has no globe_zoom_in scene');
   return { ...spec, scenes: [{ ...globe, durationSec: GLOBE_ONLY_SECONDS }] };
+}
+
+/** The location_highlight scene alone at its own duration (what `LocationOnly` renders). */
+export function makeLocationOnlySpec(spec: VideoSpec = exampleSpec): VideoSpec {
+  const location = spec.scenes.find((s) => s.type === 'location_highlight');
+  if (!location) throw new Error('Spec has no location_highlight scene');
+  const alone = { ...location };
+  delete alone.transition; // a lone scene has nothing to overlap with
+  return { ...spec, scenes: [alone] };
+}
+
+/** The connectivity scene alone at its own duration (what `ConnectivityOnly` renders). */
+export function makeConnectivityOnlySpec(spec: VideoSpec = exampleSpec): VideoSpec {
+  const connectivity = spec.scenes.find((s) => s.type === 'connectivity');
+  if (!connectivity) throw new Error('Spec has no connectivity scene');
+  const alone = { ...connectivity };
+  delete alone.transition; // a lone scene has nothing to overlap with
+  return { ...spec, scenes: [alone] };
 }

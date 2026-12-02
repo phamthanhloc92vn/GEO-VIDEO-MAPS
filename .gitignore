@@ -9,3 +9,15 @@ out/
 
 # Copied from node_modules by apps/studio/scripts/copy-maplibre-worker.mjs
 apps/studio/public/maplibre-gl-worker.mjs
+
+# Piper TTS binary + voice models (downloaded by scripts, not committed)
+tools/piper/piper/
+tools/piper/*.zip
+tools/piper/voices/*.onnx
+tools/piper/voices/*.onnx.json
+
+# Generated voice-over clips (voice-over step writes them before bundling)
+apps/studio/public/generated/
+
+# MCP server workspace (projects, renders, jobs, voice-over cache)
+workspace/

@@ -40,8 +40,8 @@ describe('calculateVideoMetadata', () => {
     expect(m.durationInFrames).toBe(
       Math.round(getTotalDurationSec(exampleSpec) * exampleSpec.meta.fps),
     );
-    // 6+6+10+7+8+6+6+6 = 55 s minus 7 x 1 s overlaps = 48 s at 30 fps
-    expect(m.durationInFrames).toBe(48 * 30);
+    // 6+9+12+7+8+6+6+6 = 60 s minus 7 x 1 s overlaps = 53 s at 30 fps
+    expect(m.durationInFrames).toBe(53 * 30);
   });
 
   it('rounds vertical sizes to integers', () => {
